@@ -13,6 +13,9 @@
         <Version>0.20.2</Version>
         <Description>VRChat anti-bot tooling with a live VRChat log viewer.</Description>
         <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
+        <!-- A reference's XML file is IntelliSense text the running app never reads, and the Windows
+             SDK projection ships a 13 MB one; only the symbols beside a crash dump are worth shipping. -->
+        <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>
     </PropertyGroup>
 
     <!-- The shipped build is one self-contained executable per platform. ReadyToRun is compiled ahead
