@@ -182,7 +182,7 @@ internal partial class WindowManager
     }
 
     /// <summary>Runs an action on the UI thread, once the message loop is running.</summary>
-    public void RunOnMainWindow(Action action) => _mainWindow?.Invoke(action);
+    private void RunOnMainWindow(Action action) => _mainWindow?.Invoke(action);
 
     /// <summary>Pushes an event to the interface; the shared gate queues it until the page is ready.</summary>
     public void NotifyMainWindow(string type, object? data) => WebViewEvents.Notify(type, data);
