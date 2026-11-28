@@ -76,10 +76,11 @@ reason is shown with its own points, so you can see why a user was flagged.
 - **C# on .NET 11** — all of the logic: reading the log, talking to the VRChat API, scoring,
   moderation, OSC and the local database.
 - **React 19 + TypeScript**, bundled by **Vite** and styled with **styled-components** — the
-  interface. It sends commands over the message bridge and reads its lists from the local server as
-binary blocks, and does no work of its own.
+  interface. It sends commands over the message bridge and reads its lists from the app's own
+  `antibot://` scheme as binary blocks, and does no work of its own.
 - **Photino.NET** — the desktop shell. It shows the interface in the operating system's own web
   view, which is why the web view is a runtime dependency: WebView2 on Windows, WebKitGTK on Linux.
+  The app answers the page, its calls and its data on that scheme, so no local server or port exists.
 - **SQLite** — the instance events, player profiles, friend requests and operation history.
 
 ## Running

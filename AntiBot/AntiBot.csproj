@@ -15,15 +15,23 @@
         <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
     </PropertyGroup>
 
+    <!-- The shipped build is one self-contained executable per platform. ReadyToRun is compiled ahead
+         of time with crossgen2, so the first window does not wait for the JIT to compile the startup
+         path; trimming removes what neither path uses. Compression keeps the download small at the
+         cost of unpacking at start, which is why nothing else is left to compile then. -->
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <PublishSingleFile>true</PublishSingleFile>
         <SelfContained>true</SelfContained>
         <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
         <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
         <PublishTrimmed>true</PublishTrimmed>
-        <PublishReadyToRun>true</PublishReadyToRun>
         <TrimMode>partial</TrimMode>
         <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+        <PublishReadyToRun>true</PublishReadyToRun>
+        <PublishReadyToRunUseCrossgen2>true</PublishReadyToRunUseCrossgen2>
+        <PublishReadyToRunComposite>false</PublishReadyToRunComposite>
+        <PublishReadyToRunEmitSymbols>false</PublishReadyToRunEmitSymbols>
+        <TieredPGO>true</TieredPGO>
     </PropertyGroup>
 
     <!-- Windows Hello needs the WinRT projection, which is only compiled into Windows builds. -->
@@ -62,8 +70,18 @@
         <PackageReference Include="Tomlyn" Version="2.11.1" />
     </ItemGroup>
 
-    <ItemGroup>
+    <!-- Only the development build runs a local host, and only the development build pays for the
+         ASP.NET Core shared framework. A release build answers the page from the app's own scheme, so
+         the framework is not referenced, published or loaded there at all. -->
+    <ItemGroup Condition="'$(Configuration)' == 'Debug'">
         <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <!-- The file providers a release build needs on their own, because it no longer has the framework
+         that would otherwise bring them in. -->
+    <ItemGroup Condition="'$(Configuration)' != 'Debug'">
+        <PackageReference Include="Microsoft.Extensions.FileProviders.Composite" Version="11.0.0" />
+        <PackageReference Include="Microsoft.Extensions.FileProviders.Physical" Version="11.0.0" />
     </ItemGroup>
 
     <ItemGroup>

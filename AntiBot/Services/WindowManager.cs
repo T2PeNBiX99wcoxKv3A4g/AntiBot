@@ -3,7 +3,6 @@ using Photino.NET;
 using PhotinoNetUtils.Hosting;
 using PhotinoNetUtils.Interop;
 using PhotinoNetUtils.Messaging;
-using Photino.NET;
 using PhotinoNetUtils.Platform;
 using PhotinoNetUtils.Services;
 
@@ -43,7 +42,7 @@ internal partial class WindowManager
     ///     Serves the interface and the page's calls over <see cref="AppScheme" />. Set before the
     ///     window is created; a debug build leaves it null and loads the interface from Vite.
     /// </summary>
-    public SchemeServer? Scheme { get; set; }
+    public AppSchemeServer? Scheme { get; set; }
 
     /// <summary>Answers the page's requests; every window that loads the scheme needs this.</summary>
     private PhotinoResourceResponse? HandleResource(object sender, ulong requestId, string method, string url,
@@ -137,8 +136,8 @@ internal partial class WindowManager
             }
             else if (OperatingSystem.IsLinux())
             {
-                LinuxWindow.UseClientSideFrame(window.Title);
-                DrawsWindowCorners = LinuxWindow.EnableTransparency(window.Title);
+                LinuxWindow.UseClientSideFrame(window.WindowHandle);
+                DrawsWindowCorners = LinuxWindow.EnableTransparency(window.WindowHandle);
             }
 
             // Hiding a window while its web view is still starting leaves it blank, so it stays
@@ -154,6 +153,7 @@ internal partial class WindowManager
         });
 
         _webViewRecovery = WebViewRecovery.Attach(window, AppUrl);
+        Scheme?.Attach(window);
         window.Load(AppUrl);
         _mainWindow = window;
 
@@ -261,7 +261,7 @@ internal partial class WindowManager
 
         if (OperatingSystem.IsLinux())
         {
-            if (LinuxGtk.Present(window.Title))
+            if (LinuxGtk.Present(window.WindowHandle))
                 return;
 
             window.SetMinimized(false);
@@ -280,7 +280,7 @@ internal partial class WindowManager
         }
 
         // Minimising leaves the window in the taskbar; hiding it outright does not.
-        if (OperatingSystem.IsLinux() && !LinuxGtk.Hide(window.Title))
+        if (OperatingSystem.IsLinux() && !LinuxGtk.Hide(window.WindowHandle))
             window.SetMinimized(true);
     }
 }

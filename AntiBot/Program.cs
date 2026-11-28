@@ -1,18 +1,14 @@
 using System.Diagnostics.CodeAnalysis;
 using AntiBot.Messaging;
 using AntiBot.Services;
+using Photino.NET;
 using PhotinoNetUtils;
-using PhotinoNetUtils.Interop;
 using PhotinoNetUtils.Localization;
 using PhotinoNetUtils.Messaging;
-using Photino.NET;
 using PhotinoNetUtils.Platform;
 using PhotinoNetUtils.Services;
 using PhotinoNetUtils.Updates;
 using Serilog;
-#if !DEBUG
-using PhotinoNetUtils.Hosting;
-#endif
 
 namespace AntiBot;
 
@@ -61,18 +57,16 @@ internal static class Program
                 return;
             }
 
-            // One local server for both builds: it serves the built interface in a release build and,
-            // in a debug build, the account pictures while the interface comes from Vite.
+#if DEBUG
+            // A debug build loads its interface from the Vite dev server, which is where hot reload
+            // lives. The page resolves its data routes against Vite, which forwards /data to the small
+            // loopback host started here, so the page and its data are one origin in both builds.
             using var server = AppServer.Start();
-
-#if !DEBUG
+            var appUrl = $"{Constants.DevServerUrl}/index.html?v={AppIdentity.BuildToken}";
+#else
             // The page is loaded from the app's own scheme: .NET answers every asset, every call and
             // every data route behind it, so there is no address, port or token in the URL.
             var appUrl = $"{WindowManager.AppScheme}://app/index.html?v={AppIdentity.BuildToken}";
-#else
-            // A Debug build always talks to the Vite dev server, which is where hot reload lives. The
-            // build token keeps a web view from showing a cached document after a rebuild.
-            var appUrl = $"{Constants.DevServerUrl}/index.html?v={AppIdentity.BuildToken}";
 #endif
 
             Log.Information("Serving React app at {AppUrl}", appUrl);
@@ -132,8 +126,7 @@ internal static class Program
 
 #if !DEBUG
             // One origin for the page, its assets, its calls and its data.
-            manager.Scheme = SchemeServer.Create(Constants.DataDirectory, typeof(Program).Assembly)
-                .ForwardData(server);
+            manager.Scheme = AppSchemeServer.Create(Constants.DataDirectory, typeof(Program).Assembly);
 #endif
 
             // Without a tray the window is the only way back in, so it always shows there.
@@ -141,15 +134,19 @@ internal static class Program
                           OperatingSystem.IsLinux() && LinuxDiagnostics.AppIndicatorLibrary is not null;
             manager.ShowMainWindowOnStartup = !SettingsService.Instance.Current.StartHidden || !hasTray;
 
-            using var tray = CreateTray(manager.IconPath);
-
             manager.MainWindowCreated +=
                 [SuppressMessage("ReSharper", "AccessToDisposedClosure")]
                 () =>
                     singleInstance.StartServer(_ => manager.ShowMainWindow());
 
+            // The window is created last: the services above answer the page's first calls, so it must
+            // not be asked for them before they exist.
             manager.CreateMainWindow();
-            StartTray(tray);
+
+            // Closing only hides the window when there is really something to restore it from.
+            manager.CloseToTray = StartTray(manager.IconPath);
+            Log.Information("Tray icon: {State}", manager.CloseToTray ? "shown" : "not available");
+
             VrchatLogService.Instance.Start();
 
             using var termination = TerminationSignals.Handle(manager.Exit);
@@ -171,31 +168,47 @@ internal static class Program
     }
 
     /// <summary>
-    ///     Starts the tray icon and records whether it exists, so closing the window only hides it
-    ///     when there is really something to restore it from.
+    ///     Shows the tray icon and records whether the platform created it, so closing the window only
+    ///     hides it when there is really something to restore it from.
     /// </summary>
-    private static void StartTray(ITrayIcon tray)
-    {
-        var manager = WindowManager.Instance;
-        TrayIconFactory.StartWhenReady(tray, manager.RunOnMainWindow, started => manager.CloseToTray = started);
-    }
-
-    /// <summary>The platform's tray icon, or a no-op stand-in when there is none.</summary>
-    private static ITrayIcon CreateTray(string? iconPath)
+    /// <remarks>
+    ///     The native icon reports through the window's message queue, so it is created after the
+    ///     window is. A primary click shows the window; the menu is what the other button opens.
+    /// </remarks>
+    private static bool StartTray(string? iconPath)
     {
         var manager = WindowManager.Instance;
 
-        return TrayIconFactory.CreateStandard(
-            Constants.Name,
+        return PhotinoTray.Show(
             Constants.WindowTitle,
             iconPath,
-            Localization.Get("tray.open"),
-            Localization.Get("tray.settings"),
-            Localization.Get("tray.exit"),
-            () => manager.ShowMainWindow(),
-            () => manager.ShowMainWindow("settings"),
-            manager.Exit,
-            manager.ReloadWebView,
-            Localization.Get("tray.reload"));
+            [
+                new PhotinoTrayMenuItem
+                {
+                    Id = "open",
+                    Label = Localization.Get("tray.open"),
+                    Clicked = () => manager.ShowMainWindow()
+                },
+                new PhotinoTrayMenuItem
+                {
+                    Id = "reload",
+                    Label = Localization.Get("tray.reload"),
+                    Clicked = manager.ReloadWebView
+                },
+                new PhotinoTrayMenuItem
+                {
+                    Id = "settings",
+                    Label = Localization.Get("tray.settings"),
+                    Clicked = () => manager.ShowMainWindow("settings")
+                },
+                new PhotinoTrayMenuItem
+                {
+                    Id = "exit",
+                    Label = Localization.Get("tray.exit"),
+                    Clicked = manager.Exit,
+                    SeparatorBefore = true
+                }
+            ],
+            () => manager.ShowMainWindow());
     }
 }

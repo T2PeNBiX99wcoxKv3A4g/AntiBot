@@ -71,7 +71,7 @@ internal static class AccountStore
 
     /// <summary>The cached picture's URL, so the list renders while the session is locked.</summary>
     public static string? Avatar(string dir) =>
-        AppServer.DataUrl is not { Length: > 0 } baseUrl || AvatarFile(dir) is null
+        DataPlane.BaseUrl is not { Length: > 0 } baseUrl || AvatarFile(dir) is null
             ? null
             : $"{baseUrl}/avatar/{Uri.EscapeDataString(dir)}";
 

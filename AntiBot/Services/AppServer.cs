@@ -1,14 +1,16 @@
+#if DEBUG
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using PhotinoNetUtils.Hosting;
-using PhotinoNetUtils.Utils;
 using Serilog;
 
 namespace AntiBot.Services;
 
 /// <summary>
-///     The one local server this window talks to: the built interface in a release build, and the
-///     account pictures in both builds.
+///     The development data plane. A debug build loads its interface from the Vite dev server, which
+///     cannot reach the app's scheme, so Vite forwards <c>/data</c> to this small loopback host. A
+///     release build has no server at all: <see cref="AppSchemeServer" /> answers the same routes on
+///     the page's own origin.
 /// </summary>
 internal static class AppServer
 {
@@ -22,51 +24,64 @@ internal static class AppServer
             typeof(AppServer).Assembly,
             "Resources/wwwroot",
             MapData,
-            // No extra origin is allowed: in a debug build the page is served by Vite, which forwards
-            // /data to this server, so the page and its data are already one origin.
             [],
             scheme: WindowManager.AppScheme,
-#if DEBUG
             // The dev server proxies to a fixed port, which is why that port is not picked by the OS.
             useUnixSocket: false,
             port: 3201,
             // A path, not an absolute URL: the page resolves it against its own origin (Vite).
-            relativeDataUrl: true
-#else
-            // A release build listens on a Unix domain socket: no port exists at all.
-            useUnixSocket: true
-#endif
-        );
+            relativeDataUrl: true);
 
         DataUrl = server.DataUrl;
-        Log.Information("Data plane at {Url}", DataUrl);
+        Log.Information("Dev data plane at {Url}", DataUrl);
 
         return server;
     }
 
-    private static void MapData(WebApplication app, string token)
+    /// <summary>Hands every data route to the same code a release build answers with.</summary>
+    private static void MapData(WebApplication app, string token) =>
+        app.Map($"/data/{token}/{{**route}}", (Delegate)Respond);
+
+    private static async Task Respond(HttpContext context, string route)
     {
-        DataRoutes.Map(app, token);
+        using var buffer = new MemoryStream();
+        await context.Request.Body.CopyToAsync(buffer, context.RequestAborted);
 
-        // An account picture is a small PNG, but it is still a picture: as a response it keeps the
-        // browser's cache and connection pool, and the payload carries a URL instead of base64.
-        app.MapGet($"/data/{token}/avatar/{{id}}", (string id) =>
+        var response = await DataPlane.AnswerAsync(
+            context.Request.Method, route, context.Request.QueryString.Value ?? "", buffer.ToArray());
+
+        context.Response.StatusCode = response?.StatusCode ?? 404;
+
+        foreach (var (name, value) in ParseHeaders(response?.Headers))
+            context.Response.Headers[name] = value;
+
+        if (response?.FilePath is { Length: > 0 } file)
         {
-            var file = AccountStore.AvatarFile(id);
+            await context.Response.SendFileAsync(file, context.RequestAborted);
+            return;
+        }
 
-            if (file is not { Length: > 0 } || !File.Exists(file))
-                return Results.NotFound();
+        if (response?.Body is { } body)
+        {
+            if (body.CanSeek)
+                body.Position = 0;
 
-            return Results.File(file, MimeOf(file), enableRangeProcessing: false,
-                lastModified: File.GetLastWriteTimeUtc(file));
-        });
+            await body.CopyToAsync(context.Response.Body, context.RequestAborted);
+        }
     }
 
-    private static string MimeOf(string file) => Path.GetExtension(file).ToLowerInvariant() switch
+    /// <summary>One "Name: value" per line, which is the shape a scheme answer uses.</summary>
+    private static IEnumerable<(string Name, string Value)> ParseHeaders(string? headers)
     {
-        ".jpg" or ".jpeg" => "image/jpeg",
-        ".webp" => "image/webp",
-        ".gif" => "image/gif",
-        _ => "image/png"
-    };
+        foreach (var line in (headers ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var colon = line.IndexOf(':');
+
+            if (colon <= 0)
+                continue;
+
+            yield return (line[..colon].Trim(), line[(colon + 1)..].Trim());
+        }
+    }
 }
+#endif
