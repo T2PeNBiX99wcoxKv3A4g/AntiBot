@@ -5,7 +5,7 @@ using PhotinoNetUtils;
 using PhotinoNetUtils.Interop;
 using PhotinoNetUtils.Localization;
 using PhotinoNetUtils.Messaging;
-using PhotinoNetUtils.Notifications;
+using Photino.NET;
 using PhotinoNetUtils.Platform;
 using PhotinoNetUtils.Services;
 using PhotinoNetUtils.Updates;
@@ -66,10 +66,13 @@ internal static class Program
             using var server = AppServer.Start();
 
 #if !DEBUG
-            var appUrl = $"{server.BaseUrl}/index.html?v={AppIdentity.BuildToken}";
+            // The page is loaded from the app's own scheme: .NET answers every asset, every call and
+            // every data route behind it, so there is no address, port or token in the URL.
+            var appUrl = $"{WindowManager.AppScheme}://app/index.html?v={AppIdentity.BuildToken}";
 #else
-            // A Debug build always talks to the Vite dev server, which is where hot reload lives.
-            var appUrl = "http://127.0.0.1:3200";
+            // A Debug build always talks to the Vite dev server, which is where hot reload lives. The
+            // build token keeps a web view from showing a cached document after a rebuild.
+            var appUrl = $"{Constants.DevServerUrl}/index.html?v={AppIdentity.BuildToken}";
 #endif
 
             Log.Information("Serving React app at {AppUrl}", appUrl);
@@ -86,7 +89,7 @@ internal static class Program
 
             // A toast click restores the window on the page it belongs to; the auth notifications
             // carry "account" so a lapsed session can be fixed straight away.
-            NotificationService.Activated += page =>
+            PhotinoNotifications.Activated += page =>
                 WindowManager.Instance.ShowMainWindow(string.IsNullOrEmpty(page) ? null : page);
             using var updates = new UpdateService(new(
                 "T2PeNBiX99wcoxKv3A4g",
@@ -126,6 +129,12 @@ internal static class Program
             var manager = WindowManager.Instance;
             manager.AppUrl = appUrl;
             manager.IconPath = AppIcon.EnsureExtracted(typeof(Program).Assembly, Constants.Name);
+
+#if !DEBUG
+            // One origin for the page, its assets, its calls and its data.
+            manager.Scheme = SchemeServer.Create(Constants.DataDirectory, typeof(Program).Assembly)
+                .ForwardData(server);
+#endif
 
             // Without a tray the window is the only way back in, so it always shows there.
             var hasTray = OperatingSystem.IsWindows() ||

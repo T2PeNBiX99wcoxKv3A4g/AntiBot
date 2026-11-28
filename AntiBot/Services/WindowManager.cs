@@ -3,7 +3,7 @@ using Photino.NET;
 using PhotinoNetUtils.Hosting;
 using PhotinoNetUtils.Interop;
 using PhotinoNetUtils.Messaging;
-using PhotinoNetUtils.Notifications;
+using Photino.NET;
 using PhotinoNetUtils.Platform;
 using PhotinoNetUtils.Services;
 
@@ -35,6 +35,31 @@ internal partial class WindowManager
 
     /// <summary>Address the window loads the interface from, set before the window is created.</summary>
     public string AppUrl { get; set; } = "";
+
+    /// <summary>The scheme the page is served from, for example <c>antibot</c>.</summary>
+    public const string AppScheme = "antibot";
+
+    /// <summary>
+    ///     Serves the interface and the page's calls over <see cref="AppScheme" />. Set before the
+    ///     window is created; a debug build leaves it null and loads the interface from Vite.
+    /// </summary>
+    public SchemeServer? Scheme { get; set; }
+
+    /// <summary>Answers the page's requests; every window that loads the scheme needs this.</summary>
+    private PhotinoResourceResponse? HandleResource(object sender, ulong requestId, string method, string url,
+                                                    string headers, ReadOnlyMemory<byte> body)
+    {
+        // A null answer means "reply later", so it must not be turned into a 404 here.
+        if (Scheme is { } scheme)
+            return scheme.Handle(sender, requestId, method, url, headers, body);
+
+        return new PhotinoResourceResponse
+        {
+            StatusCode = 404,
+            Headers = "Content-Type: text/plain",
+            Body = new MemoryStream("Not found"u8.ToArray())
+        };
+    }
 
     /// <summary>Whether the window is shown at startup instead of hiding to the tray.</summary>
     public bool ShowMainWindowOnStartup { get; set; } = true;
@@ -71,6 +96,8 @@ internal partial class WindowManager
             .SetContextMenuEnabled(false)
             .RegisterWebMessageReceivedHandler((sender, message) =>
                 _ = NativeBridge.HandleMessageAsync(sender as PhotinoWindow, message))
+            // Everything the page asks for arrives through the app's own scheme.
+            .RegisterResourceHandler(AppScheme, HandleResource)
             .RegisterWindowClosingHandler((_, _) =>
             {
                 // Stay resident: closing the window hides it instead of shutting down.
@@ -98,7 +125,7 @@ internal partial class WindowManager
         {
             // The native window now exists, so Photino can hand notifications to the OS. Anything
             // raised while it was starting (an auto sign-in failure, for example) is sent here.
-            NotificationService.Attach(window);
+            PhotinoNotifications.Attach(window);
 
             if (OperatingSystem.IsWindows())
             {
@@ -210,7 +237,6 @@ internal partial class WindowManager
 
     public void Exit()
     {
-        NotificationService.Detach();
         WebViewEvents.Detach();
         _allowClose = true;
         _webViewRecovery?.Dispose();

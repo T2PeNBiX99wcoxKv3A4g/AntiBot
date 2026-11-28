@@ -2,7 +2,7 @@ using AntiBot.Messaging;
 using AntiBot.Models;
 using PhotinoNetUtils.Localization;
 using PhotinoNetUtils.Messaging;
-using PhotinoNetUtils.Notifications;
+using Photino.NET;
 using System.Globalization;
 
 namespace AntiBot.Services;
@@ -91,8 +91,8 @@ internal partial class OperationService
     {
         var image = await PlayerImages.GetAsync(avatarUrl ?? AvatarOf(userId));
 
-        NotificationService.Notify(userId, Localization.Get(KindKey(kind)), displayName,
-            new NotificationOptions
+        PhotinoNotifications.NotifyKeyed(userId, Localization.Get(KindKey(kind)), displayName,
+            new PhotinoNotificationOptions
             {
                 Action = "operations",
                 ImagePath = image,

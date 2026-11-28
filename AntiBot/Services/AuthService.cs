@@ -5,7 +5,7 @@ using AntiBot.Messaging;
 using AntiBot.Models;
 using PhotinoNetUtils.Localization;
 using PhotinoNetUtils.Messaging;
-using PhotinoNetUtils.Notifications;
+using Photino.NET;
 
 namespace AntiBot.Services;
 
@@ -171,7 +171,7 @@ internal partial class AuthService
             return;
         }
 
-        NotificationService.Notify("auth.startup",
+        PhotinoNotifications.NotifyKeyed("auth.startup",
             Localization.Get("auth.startup.signed_out_title"),
             Localization.Get("auth.startup.signed_out_message"), AccountToast(_active?.Dir));
     }
@@ -1277,7 +1277,7 @@ internal partial class AuthService
     ///     The shape every account notification uses: it opens the account page, carries the cached
     ///     picture of that account when there is one, and labels its button in the current language.
     /// </summary>
-    private static NotificationOptions AccountToast(string? directory) => new()
+    private static PhotinoNotificationOptions AccountToast(string? directory) => new()
     {
         Action = "account",
         ImagePath = directory is { Length: > 0 } ? AccountStore.AvatarFile(directory) : null,
@@ -1291,7 +1291,7 @@ internal partial class AuthService
     /// </summary>
     private void NotifySessionExpired(string? directory = null)
     {
-        NotificationService.Notify("auth.expired",
+        PhotinoNotifications.NotifyKeyed("auth.expired",
             Localization.Get("auth.expired.title"), Localization.Get("auth.expired.message"),
             AccountToast(directory ?? _active?.Dir));
 
@@ -1315,7 +1315,7 @@ internal partial class AuthService
                     if (await TryAutoLoginAsync(directory))
                         return;
 
-                    NotificationService.Notify("auth.expired",
+                    PhotinoNotifications.NotifyKeyed("auth.expired",
                         Localization.Get("auth.expired.title"), Localization.Get("auth.expired.message"),
                         AccountToast(directory ?? _active?.Dir));
                 }
@@ -1447,7 +1447,7 @@ internal partial class AuthService
             _lastAutoLoginError = Localization.Get("error.auth_unauthorized");
             Log.Warning("VRChat rejected the saved password; the credential was deleted");
 
-            NotificationService.Notify("auth.savedInvalid",
+            PhotinoNotifications.NotifyKeyed("auth.savedInvalid",
                 Localization.Get("auth.saved_invalid_title"),
                 Localization.Get("auth.saved_invalid_message"), AccountToast(target));
 
@@ -1473,7 +1473,7 @@ internal partial class AuthService
             }
 
             Notify();
-            NotificationService.Notify("auth.twoFactor",
+            PhotinoNotifications.NotifyKeyed("auth.twoFactor",
                 Localization.Get("auth.auto_login.two_factor_title"),
                 Localization.Get("auth.auto_login.two_factor_message"), AccountToast(target));
             return (false, false);

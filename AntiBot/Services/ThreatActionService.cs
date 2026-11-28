@@ -1,7 +1,7 @@
 using System.Threading.Channels;
 using AntiBot.Models;
 using PhotinoNetUtils.Localization;
-using PhotinoNetUtils.Notifications;
+using Photino.NET;
 
 namespace AntiBot.Services;
 
@@ -123,9 +123,10 @@ internal partial class ThreatActionService
             !settings.AutoReport)
             return;
 
-        NotificationService.Notify("auth.signedOut",
+        PhotinoNotifications.NotifyKeyed("auth.signedOut",
             Localization.Get("auth.expired.detected_title"),
-            Localization.Get("auth.expired.detected_message").Replace("{name}", user.Name), "account");
+            Localization.Get("auth.expired.detected_message").Replace("{name}", user.Name),
+            new PhotinoNotificationOptions { Action = "account" });
     }
 
     private async Task ActAsync(InstanceUser user, AppSettings settings, CommunityBot? community)

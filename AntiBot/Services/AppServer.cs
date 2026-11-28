@@ -22,10 +22,19 @@ internal static class AppServer
             typeof(AppServer).Assembly,
             "Resources/wwwroot",
             MapData,
+            // No extra origin is allowed: in a debug build the page is served by Vite, which forwards
+            // /data to this server, so the page and its data are already one origin.
+            [],
+            scheme: WindowManager.AppScheme,
 #if DEBUG
-            ["http://127.0.0.1:3200", "http://localhost:3200"]
+            // The dev server proxies to a fixed port, which is why that port is not picked by the OS.
+            useUnixSocket: false,
+            port: 3201,
+            // A path, not an absolute URL: the page resolves it against its own origin (Vite).
+            relativeDataUrl: true
 #else
-            []
+            // A release build listens on a Unix domain socket: no port exists at all.
+            useUnixSocket: true
 #endif
         );
 
