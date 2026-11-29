@@ -25,8 +25,11 @@
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <PublishSingleFile>true</PublishSingleFile>
         <SelfContained>true</SelfContained>
+        <!-- Native libraries go inside the executable, which extracts them once per build. -->
         <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+        <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
         <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+        <NoWarn>$(NoWarn);NETSDK1244</NoWarn>
         <PublishTrimmed>true</PublishTrimmed>
         <TrimMode>full</TrimMode>
         <PublishReadyToRun>true</PublishReadyToRun>
@@ -134,20 +137,25 @@
     </ItemGroup>
 
 
-    <!-- The native library comes from Libs beside the project; it has to sit next to the executable
-         in a build and in a publish, for Windows and for Linux. -->
+    <!-- The native library comes from Libs beside the project. Both paths matter:
+         a build copies it next to the executable, so a debug run finds it, and a publish lets the
+         single-file bundler pack it and extract it at start, so the executable stands alone.
+         A plain content item is packed on Windows (it is a `.dll`) but left beside the executable on
+         Linux, because a `.so` counts as unknown content: `IncludeAllContentForSelfExtract` is the
+         switch that packs those too. It is the legacy spelling of that behaviour, hence the suppressed
+         warning; when it is removed, this file has to become a native asset instead. -->
     <ItemGroup>
-        <PhotinoNativeLibrary Include="Libs\Photino.Native.dll"
-                              Condition="'$(RuntimeIdentifier)' == 'win-x64' Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows')))"/>
-        <PhotinoNativeLibrary Include="Libs\Photino.Native.so"
-                              Condition="'$(RuntimeIdentifier)' == 'linux-x64' Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Linux')))"/>
+        <None Include="Libs\Photino.Native.dll"
+              Condition="'$(RuntimeIdentifier)' == 'win-x64' Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows')))"
+              CopyToOutputDirectory="PreserveNewest"
+              CopyToPublishDirectory="PreserveNewest"
+              Link="Photino.Native.dll"
+              Visible="false"/>
+        <None Include="Libs\Photino.Native.so"
+              Condition="'$(RuntimeIdentifier)' == 'linux-x64' Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Linux')))"
+              CopyToOutputDirectory="PreserveNewest"
+              CopyToPublishDirectory="PreserveNewest"
+              Link="Photino.Native.so"
+              Visible="false"/>
     </ItemGroup>
-
-    <Target Name="CopyPhotinoNativeOnBuild" AfterTargets="Build" Condition="'@(PhotinoNativeLibrary)' != ''">
-        <Copy SourceFiles="@(PhotinoNativeLibrary)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true"/>
-    </Target>
-
-    <Target Name="CopyPhotinoNativeOnPublish" AfterTargets="Publish" Condition="'@(PhotinoNativeLibrary)' != ''">
-        <Copy SourceFiles="@(PhotinoNativeLibrary)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true"/>
-    </Target>
 </Project>
