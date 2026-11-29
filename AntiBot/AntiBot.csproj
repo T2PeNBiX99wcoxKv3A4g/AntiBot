@@ -28,8 +28,7 @@
         <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
         <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
         <PublishTrimmed>true</PublishTrimmed>
-        <TrimMode>partial</TrimMode>
-        <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+        <TrimMode>full</TrimMode>
         <PublishReadyToRun>true</PublishReadyToRun>
         <PublishReadyToRunUseCrossgen2>true</PublishReadyToRunUseCrossgen2>
         <PublishReadyToRunComposite>false</PublishReadyToRunComposite>
