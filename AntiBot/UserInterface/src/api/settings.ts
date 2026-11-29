@@ -31,6 +31,14 @@ export async function resetSettings(): Promise<SettingsView> {
     return await reset<SettingsView>();
 }
 
+/** Pages the home page leaves out of its cards; the stored list comes back. */
+export async function setHomeHiddenPages(pages: string[]): Promise<string[]> {
+    if (!Native.available) return pages;
+
+    const view = await getSettings();
+    return (await saveSettings({...view, homeHiddenPages: pages})).homeHiddenPages;
+}
+
 /** The whitelisted users, described like the instance list describes a player. */
 export async function getWhitelistPeople(): Promise<InstanceUser[]> {
     if (!Native.available) return [];

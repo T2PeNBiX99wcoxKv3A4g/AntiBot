@@ -97,6 +97,7 @@ export function SettingsPage({info}: SettingsPageProps) {
     const [theme, setTheme] = useState<ThemeMode>("system");
     const [locales, setLocales] = useState<string[]>([]);
     const [startHidden, setStartHidden] = useState(false);
+    const [homeHidden, setHomeHidden] = useState<string[]>([]);
     const [oscPort, setOscPort] = useState(9000);
     const [oscState, setOscState] = useState<OscStatus | null>(null);
     const [oscResult, setOscResult] = useState("");
@@ -180,6 +181,7 @@ export function SettingsPage({info}: SettingsPageProps) {
         setLanguage(settings.language ?? SYSTEM_LOCALE);
         setTheme(normalizeTheme(settings.theme));
         setStartHidden(settings.startHidden);
+        setHomeHidden(settings.homeHiddenPages ?? []);
         setOscPort(settings.oscPort || 9000);
     };
 
@@ -270,6 +272,7 @@ export function SettingsPage({info}: SettingsPageProps) {
         language,
         theme,
         startHidden,
+        homeHiddenPages: homeHidden,
         oscPort,
         ...overrides,
     });

@@ -25,6 +25,13 @@
       "type": "boolean",
       "description": "Start with the window hidden in the tray."
     },
+    "homeHiddenPages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Pages the home page leaves out; empty shows a card for every page."
+    },
     "avatarApiProviders": {
       "type": "array",
       "items": {

@@ -58,6 +58,23 @@ export function XIcon({size = 16}: IconProps) {
     );
 }
 
+export function CheckIcon({size = 16}: IconProps) {
+    return (
+        <svg {...base(size)}>
+            <path d="m5 12.5 4.5 4.5L19 7"/>
+        </svg>
+    );
+}
+
+export function PencilIcon({size = 16}: IconProps) {
+    return (
+        <svg {...base(size)}>
+            <path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/>
+            <path d="M13.5 6.5 17.5 10.5"/>
+        </svg>
+    );
+}
+
 export function TrashIcon({size = 16}: IconProps) {
     return (
         <svg {...base(size)}>

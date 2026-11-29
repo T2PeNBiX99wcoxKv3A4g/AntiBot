@@ -91,6 +91,7 @@ declare module "@photino-net-utils/bridge"
         "check": true;
         "checking": true;
         "check_for_updates": true;
+        "choose_which_pages_the_home_page_shows": true;
         "clear": true;
         "clear_history": true;
         "clear_the_filter": true;
@@ -298,6 +299,7 @@ declare module "@photino-net-utils/bridge"
         "not_signed_in_detection_accuracy_and_automatic_actions_are_unavailable": true;
         "not_stored": true;
         "no_bots_detected_yet": true;
+        "no_cards_are_shown_on_the_home_page": true;
         "no_endpoint_avatar_names_stay_unknown": true;
         "no_friend_requests_recorded_yet": true;
         "no_line_contains_query": true;

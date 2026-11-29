@@ -30,6 +30,7 @@ internal sealed record SettingsPayload(
     string[] Whitelist,
     string Language,
     bool StartHidden,
+    string[] HomeHiddenPages,
     int OscPort,
     string Theme);
 

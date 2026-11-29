@@ -12,6 +12,8 @@ export interface AppSettingsGenerated {
     oscPort: number;
     /** Start with the window hidden in the tray. */
     startHidden: boolean;
+    /** Pages the home page leaves out; empty shows a card for every page. */
+    homeHiddenPages: string[];
     /** Avatar-name lookup endpoints, tried in order. */
     avatarApiProviders: string[];
     /** Block a user whose threat reaches the threshold. */

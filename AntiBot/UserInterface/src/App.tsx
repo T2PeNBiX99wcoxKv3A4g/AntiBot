@@ -1,6 +1,5 @@
 import {useEffect, useState} from "react";
 import styled, {keyframes} from "styled-components";
-import type {LocalizationKey} from "@photino-net-utils/bridge";
 import {
     Native,
     ResizeHandles,
@@ -28,7 +27,7 @@ import {LogViewerPage} from "./pages/LogViewerPage";
 import {OperationsPage} from "./pages/OperationsPage";
 import {RequestsPage} from "./pages/RequestsPage";
 import {SettingsPage} from "./pages/SettingsPage";
-import type {Page} from "./pages";
+import {pageMeta, type Page} from "./pages";
 
 /** Pages fade in from a little below, which makes a switch feel like a change of view. */
 const pageIn = keyframes`
@@ -41,35 +40,6 @@ const pageIn = keyframes`
         transform: translateY(0) scale(1);
     }
 `;
-
-const pageMeta: Record<Page, { title: LocalizationKey; subtitle: LocalizationKey }> = {
-    home: {title: "home", subtitle: "anti_bot_follows_your_vr_chat_log_and_acts_on_what_it_finds"},
-    logs: {title: "vr_chat_log", subtitle: "live_output_of_vr_chat_s_log_while_it_is_running"},
-    instance: {title: "instance", subtitle: "players_in_your_vr_chat_instance_from_the_api_once_signed_in"},
-    batch: {
-        title: "batch_actions",
-        subtitle: "apply_the_moderation_actions_enabled_under_automatic_protection_to_a_list_of_vr_chat_users",
-    },
-    requests: {
-        title: "friend_requests",
-        subtitle: "every_incoming_request_anti_bot_has_recorded_with_the_sender_s_profile",
-    },
-    operations: {
-        title: "operations",
-        subtitle: "the_automatic_actions_anti_bot_has_taken_newest_first",
-    },
-    bots: {
-        title: "bot_list",
-        subtitle: "every_account_anti_bot_has_detected_as_a_bot_newest_first_and_repeats_are_merged",
-    },
-    community: {
-        title: "community_list",
-        subtitle: "community_list_description",
-    },
-    account: {title: "account", subtitle: "sign_in_to_vr_chat_so_the_instance_comes_from_the_api_not_the_log"},
-    settings: {title: "settings", subtitle: "where_the_log_comes_from_and_what_anti_bot_does_with_it"},
-    debug: {title: "debug", subtitle: "tools_that_only_a_debug_build_shows"},
-};
 
 export default function App() {
     const t = useTranslation();
@@ -202,7 +172,7 @@ export default function App() {
 
                     <Content $flush={page !== "settings"} key={page}>
                         {page === "home"
-                            ? <HomePage/>
+                            ? <HomePage debug={info?.debug ?? false} onNavigate={setPage}/>
                             : page === "logs"
                             ? <LogViewerPage log={log}/>
                             : page === "instance"

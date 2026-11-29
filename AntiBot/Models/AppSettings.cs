@@ -32,6 +32,10 @@ public sealed record AppSettings
     [Setting(Comment = "Start with the window hidden in the tray.")]
     public bool StartHidden { get; init; }
 
+    /// <summary>Pages the home page leaves out; empty shows a card for every page.</summary>
+    [Setting(Comment = "Pages the home page leaves out; empty shows a card for every page.")]
+    public string[] HomeHiddenPages { get; init; } = [];
+
     [Setting(Comment = "Avatar-name lookup endpoints, tried in order.")]
     public string[] AvatarApiProviders { get; init; } = DefaultAvatarApiProviders;
 

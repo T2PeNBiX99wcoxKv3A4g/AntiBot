@@ -1,9 +1,7 @@
 import styled, {css, keyframes} from "styled-components";
-import type {LocalizationKey} from "@photino-net-utils/bridge";
 import {useTranslation} from "@photino-net-utils/bridge";
 import type {LogStatus} from "../api/logs";
-import type {Page} from "../pages";
-import {AlertIcon, BatchIcon, BellIcon, BotIcon, GlobeIcon, HomeIcon, LogIcon, ShieldIcon, SlidersIcon, UserIcon, UsersIcon} from "./Icons";
+import {pageMeta, pageOrder, type Page} from "../pages";
 
 interface SidebarProps {
     page: Page;
@@ -12,24 +10,6 @@ interface SidebarProps {
     /** Only a debug build shows the debug page. */
     debug: boolean;
 }
-
-const items: { id: Page; label: LocalizationKey; icon: typeof LogIcon }[] = [
-    {id: "home", label: "home", icon: HomeIcon},
-    {id: "instance", label: "instance", icon: UsersIcon},
-    {id: "batch", label: "batch_actions", icon: BatchIcon},
-    {id: "requests", label: "friend_requests", icon: BellIcon},
-    {id: "operations", label: "operations", icon: ShieldIcon},
-    {id: "bots", label: "bot_list", icon: BotIcon},
-    {id: "community", label: "community_list", icon: GlobeIcon},
-    {id: "account", label: "account", icon: UserIcon},
-    // The log is a busy page that reads its own data; it sits at the end so it is never the first
-    // thing the window draws.
-    {id: "logs", label: "log_viewer", icon: LogIcon},
-    {id: "settings", label: "settings", icon: SlidersIcon},
-];
-
-const debugItem: { id: Page; label: LocalizationKey; icon: typeof LogIcon } =
-    {id: "debug", label: "debug", icon: AlertIcon};
 
 /** The running dot breathes instead of sitting still, so the status is visible without reading it. */
 const pulse = keyframes`
@@ -43,17 +23,21 @@ const pulse = keyframes`
 
 export function Sidebar({page, onNavigate, status, debug}: SidebarProps) {
     const t = useTranslation();
-    const nav = debug ? [...items, debugItem] : items;
+    const nav = debug ? [...pageOrder, "debug" as Page] : pageOrder;
 
     return (
         <Aside>
             <Nav>
-                {nav.map(({id, label, icon: Icon}) => (
-                    <Item key={id} $active={page === id} onClick={() => onNavigate(id)} type="button">
-                        <Icon size={18}/>
-                        <span>{t(label)}</span>
-                    </Item>
-                ))}
+                {nav.map((id) => {
+                    const {title, icon: Icon} = pageMeta[id];
+
+                    return (
+                        <Item key={id} $active={page === id} onClick={() => onNavigate(id)} type="button">
+                            <Icon size={18}/>
+                            <span>{t(title)}</span>
+                        </Item>
+                    );
+                })}
             </Nav>
 
             <StatusCard>
