@@ -14,6 +14,7 @@
   "tray.exit": "Exit",
 
   "log_viewer": "Log viewer",
+  "home": "Home",
   "instance": "Instance",
   "friend_requests": "Friend requests",
   "operations": "Operations",
@@ -25,6 +26,7 @@
   "not_running": "not running",
 
   "vr_chat_log": "VRChat log",
+  "anti_bot_follows_your_vr_chat_log_and_acts_on_what_it_finds": "AntiBot follows your VRChat log and acts on what it finds.",
   "live_output_of_vr_chat_s_log_while_it_is_running": "Live output of VRChat's log while it is running.",
   "players_in_your_vr_chat_instance_from_the_api_once_signed_in": "Players in your VRChat instance, from the API once signed in.",
   "every_incoming_request_anti_bot_has_recorded_with_the_sender_s_profile": "Every incoming request AntiBot has recorded, with the sender's profile.",

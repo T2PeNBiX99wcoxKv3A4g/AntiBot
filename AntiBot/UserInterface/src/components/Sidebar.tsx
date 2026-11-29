@@ -3,7 +3,7 @@ import type {LocalizationKey} from "@photino-net-utils/bridge";
 import {useTranslation} from "@photino-net-utils/bridge";
 import type {LogStatus} from "../api/logs";
 import type {Page} from "../pages";
-import {AlertIcon, BatchIcon, BellIcon, BotIcon, GlobeIcon, LogIcon, ShieldIcon, SlidersIcon, UserIcon, UsersIcon} from "./Icons";
+import {AlertIcon, BatchIcon, BellIcon, BotIcon, GlobeIcon, HomeIcon, LogIcon, ShieldIcon, SlidersIcon, UserIcon, UsersIcon} from "./Icons";
 
 interface SidebarProps {
     page: Page;
@@ -14,7 +14,7 @@ interface SidebarProps {
 }
 
 const items: { id: Page; label: LocalizationKey; icon: typeof LogIcon }[] = [
-    {id: "logs", label: "log_viewer", icon: LogIcon},
+    {id: "home", label: "home", icon: HomeIcon},
     {id: "instance", label: "instance", icon: UsersIcon},
     {id: "batch", label: "batch_actions", icon: BatchIcon},
     {id: "requests", label: "friend_requests", icon: BellIcon},
@@ -22,6 +22,9 @@ const items: { id: Page; label: LocalizationKey; icon: typeof LogIcon }[] = [
     {id: "bots", label: "bot_list", icon: BotIcon},
     {id: "community", label: "community_list", icon: GlobeIcon},
     {id: "account", label: "account", icon: UserIcon},
+    // The log is a busy page that reads its own data; it sits at the end so it is never the first
+    // thing the window draws.
+    {id: "logs", label: "log_viewer", icon: LogIcon},
     {id: "settings", label: "settings", icon: SlidersIcon},
 ];
 

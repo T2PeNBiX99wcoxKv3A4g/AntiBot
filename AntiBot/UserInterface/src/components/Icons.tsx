@@ -23,6 +23,14 @@ export function LogIcon({size = 18}: IconProps) {
     );
 }
 
+export function HomeIcon({size = 18}: IconProps) {
+    return (
+        <svg {...base(size)}>
+            <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>
+        </svg>
+    );
+}
+
 export function SlidersIcon({size = 18}: IconProps) {
     return (
         <svg {...base(size)}>

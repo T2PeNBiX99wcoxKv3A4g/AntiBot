@@ -31,6 +31,7 @@ declare module "@photino-net-utils/bridge"
         "already_wearing_that_avatar": true;
         "and_must_answer_with_json_containing_a": true;
         "anti_bot": true;
+        "anti_bot_follows_your_vr_chat_log_and_acts_on_what_it_finds": true;
         "anti_bot_has_not_taken_an_automatic_action_yet": true;
         "any_user_at_or_above_this_score_is_acted_on_the_score_is_a_guess_and_can_be_wrong_friends_and_whitelisted_users_are_never_acted_on": true;
         "api_endpoints": true;
@@ -235,6 +236,7 @@ declare module "@photino-net-utils/bridge"
         "hide_the_chat_box": true;
         "hide_the_username": true;
         "hide_the_user_s_chat_box_so_they_cannot_flood_or_harass_through_it": true;
+        "home": true;
         "hours_h_minutes_m": true;
         "info": true;
         "installing": true;

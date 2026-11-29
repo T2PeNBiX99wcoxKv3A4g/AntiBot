@@ -10,6 +10,7 @@
   "tray.exit": "退出",
 
   "log_viewer": "日志查看器",
+  "home": "主页",
   "instance": "实例",
   "friend_requests": "好友请求",
   "operations": "操作记录",
@@ -21,6 +22,7 @@
   "not_running": "未运行",
 
   "vr_chat_log": "VRChat 日志",
+  "anti_bot_follows_your_vr_chat_log_and_acts_on_what_it_finds": "AntiBot 会跟随 VRChat 日志，并对发现的问题进行处理。",
   "live_output_of_vr_chat_s_log_while_it_is_running": "实时显示 VRChat 运行时的日志。",
   "players_in_your_vr_chat_instance_from_the_api_once_signed_in": "登录后从 API 显示 VRChat 实例中的玩家。",
   "every_incoming_request_anti_bot_has_recorded_with_the_sender_s_profile": "AntiBot 记录的所有好友请求及发送者资料。",

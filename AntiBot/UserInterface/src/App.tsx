@@ -22,6 +22,7 @@ import {BatchPage} from "./pages/BatchPage";
 import {BotsPage} from "./pages/BotsPage";
 import {CommunityPage} from "./pages/CommunityPage";
 import {DebugPage} from "./pages/DebugPage";
+import {HomePage} from "./pages/HomePage";
 import {InstancePage} from "./pages/InstancePage";
 import {LogViewerPage} from "./pages/LogViewerPage";
 import {OperationsPage} from "./pages/OperationsPage";
@@ -42,6 +43,7 @@ const pageIn = keyframes`
 `;
 
 const pageMeta: Record<Page, { title: LocalizationKey; subtitle: LocalizationKey }> = {
+    home: {title: "home", subtitle: "anti_bot_follows_your_vr_chat_log_and_acts_on_what_it_finds"},
     logs: {title: "vr_chat_log", subtitle: "live_output_of_vr_chat_s_log_while_it_is_running"},
     instance: {title: "instance", subtitle: "players_in_your_vr_chat_instance_from_the_api_once_signed_in"},
     batch: {
@@ -71,7 +73,7 @@ const pageMeta: Record<Page, { title: LocalizationKey; subtitle: LocalizationKey
 
 export default function App() {
     const t = useTranslation();
-    const [page, setPage] = useState<Page>("logs");
+    const [page, setPage] = useState<Page>("home");
     const [info, setInfo] = useState<AppInfo | null>(null);
     const [update, setUpdate] = useState<UpdateCheck | null>(null);
     const [authExpired, setAuthExpired] = useState(false);
@@ -79,7 +81,9 @@ export default function App() {
     const [pendingSettingsSection, setPendingSettingsSection] = useState<string | null>(null);
     const [theme, setTheme] = useState<ThemeMode>("system");
     const corners = useWindowCorners();
-    const log = useVrchatLog();
+    // The log is only read while its page is on screen: the viewer would otherwise fetch and render
+    // thousands of lines on every start, which is the first thing a home page avoids.
+    const log = useVrchatLog(page === "logs");
     const {auth, ready} = useAuth();
     const signedIn = auth.state === "loggedIn";
     useTheme(theme);
@@ -197,7 +201,9 @@ export default function App() {
                     </Header>
 
                     <Content $flush={page !== "settings"} key={page}>
-                        {page === "logs"
+                        {page === "home"
+                            ? <HomePage/>
+                            : page === "logs"
                             ? <LogViewerPage log={log}/>
                             : page === "instance"
                                 ? <InstancePage signedIn={signedIn} onSignIn={() => setPage("account")}/>

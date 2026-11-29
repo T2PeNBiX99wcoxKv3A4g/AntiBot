@@ -10,6 +10,7 @@
   "tray.exit": "終了",
 
   "log_viewer": "ログビューア",
+  "home": "ホーム",
   "instance": "インスタンス",
   "friend_requests": "フレンドリクエスト",
   "operations": "操作履歴",
@@ -21,6 +22,7 @@
   "not_running": "未実行",
 
   "vr_chat_log": "VRChat ログ",
+  "anti_bot_follows_your_vr_chat_log_and_acts_on_what_it_finds": "AntiBot は VRChat のログを追いかけ、見つけたものに対処します。",
   "live_output_of_vr_chat_s_log_while_it_is_running": "VRChat の実行中ログをリアルタイム表示します。",
   "players_in_your_vr_chat_instance_from_the_api_once_signed_in": "サインイン後は API からインスタンス内のプレイヤーを表示します。",
   "every_incoming_request_anti_bot_has_recorded_with_the_sender_s_profile": "AntiBot が記録したフレンドリクエストと送信者のプロフィールです。",
