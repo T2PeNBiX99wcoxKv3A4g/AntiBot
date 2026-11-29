@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.1.0](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.0.0..v1.1.0) - 2026-11-29
+
+### ⛰️  Features
+
+- *(settings)* Reopen the notice from the settings page - ([5b77c27](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/5b77c275b105cf01f0d4fdd8d3267773d88f2dcc))
+
+### 🐛 Bug Fixes
+
+- *(notice)* Say the public instance type the way players do - ([fe42a97](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/fe42a97107c5cd290bc70b20636919eaef88ecb6))
+- *(notice)* Name the friend request in every language - ([0c24af1](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/0c24af1ddd1bca041ba95e42e5eae20c4506f2c4))
+- *(notice)* Call it a friend request in the Chinese notices - ([029e875](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/029e875abcbed602ebbb404faa0754d6fbafb33b))
+- *(notice)* Write Chinese in Chinese and name the instance types once - ([f7ea6d6](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/f7ea6d632b3d2908e8a9618f357fffe22c70dd01))
+- *(notice)* Write avatar in katakana in the Japanese notice - ([4ca0207](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/4ca02077e3bbef6d821619130995533948858d78))
+- *(notice)* Say パブリック in the Japanese notice - ([783e59c](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/783e59cc00f9ea658305bf8b2cfef5aaf0ea637c))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([9c59f2d](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/9c59f2d5b0239f93d52c8d4deafab3e55b61c79d))
+
+
 ## [1.0.0](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v0.20.2..v1.0.0) - 2026-11-29
 
 ### ⛰️  Features
