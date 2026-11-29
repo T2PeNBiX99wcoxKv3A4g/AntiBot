@@ -30,6 +30,11 @@ internal partial class WindowManager
     private readonly Lock _notifyGate = new();
 
     private PhotinoWindow? _mainWindow;
+    private PageSuspension? _pageSuspension;
+
+    /// <summary>Whether the interface has reported ready at least once, so a later one is a resume.</summary>
+    private bool _readyOnce;
+
     private WebViewRecovery? _webViewRecovery;
 
     /// <summary>
@@ -71,6 +76,12 @@ internal partial class WindowManager
 
     /// <summary>The scheme the page is served from, for example <c>antibot</c>.</summary>
     public const string AppScheme = "antibot";
+
+    /// <summary>
+    ///     How long the window stays out of sight before its page is dropped. A window opened again
+    ///     inside that time is exactly as fast as before, which is why it is not immediate.
+    /// </summary>
+    private static readonly TimeSpan SuspendDelay = TimeSpan.FromMinutes(5);
 
     /// <summary>
     ///     Serves the interface and the page's calls over <see cref="AppScheme" />. Set before the
@@ -181,7 +192,7 @@ internal partial class WindowManager
             {
                 _hideWhenRendered = true;
                 Log.Information("Starting hidden; the window stays minimised until its interface has rendered");
-                _ = Task.Delay(TimeSpan.FromSeconds(10)).ContinueWith(_ => HideWhenRendered());
+                _ = Task.Delay(TimeSpan.FromMinutes(5)).ContinueWith(_ => HideWhenRendered());
             }
 
             // The window was created for a tray this desktop does not have, so it is shown here instead:
@@ -200,14 +211,28 @@ internal partial class WindowManager
         window.Load(AppUrl);
         _mainWindow = window;
 
-        // The shared gate holds events raised before the page reports ready, then sends them. The
-        // report is also the point the startup clock has been measuring towards.
+        // The shared gate holds events raised before the page reports ready, then sends them. The first
+        // report is what the startup clock has been measuring towards; a later one is a resumed page.
         WebViewEvents.Ready += () =>
         {
-            Log.Information("Interface ready after {Elapsed} ms", Startup.ElapsedMilliseconds);
+            if (_readyOnce)
+                Log.Information("Interface reported ready again after a resume");
+            else
+            {
+                _readyOnce = true;
+                Log.Information("Interface ready after {Elapsed} ms", Startup.ElapsedMilliseconds);
+            }
+
             HideWhenRendered();
         };
         WebViewEvents.Attach(window);
+
+        // A loaded interface is most of what a tray app keeps in memory. Once the window has been out of
+        // sight long enough, the page is frozen (Windows) or dropped (Linux), and brought back before the
+        // window reappears.
+        _pageSuspension = new PageSuspension(window, SuspendDelay);
+        _pageSuspension.Suspended += HoldPushes;
+        _pageSuspension.Resumed += AskToReportIn;
     }
 
     /// <summary>Starts the message loop; blocks until the window is closed for good.</summary>
@@ -217,7 +242,12 @@ internal partial class WindowManager
     public void ShowMainWindow(string? page = null)
     {
         Log.Information("Showing the main window");
-        RunOnMainWindow(() => Show(_mainWindow!));
+        RunOnMainWindow(() =>
+        {
+            // A dropped page starts loading before the window appears, so it is there when it does.
+            _pageSuspension?.Shown();
+            Show(_mainWindow!);
+        });
 
         if (page is { Length: > 0 })
             NotifyMainWindow("app.navigate", new AppNavigatePayload(page));
@@ -227,13 +257,9 @@ internal partial class WindowManager
     {
         Log.Information("Hiding the main window");
         RunOnMainWindow(() => Hide(_mainWindow!));
+        _pageSuspension?.Hidden();
     }
 
-    /// <summary>
-    ///     Shows the window that was due to start in the tray, on a desktop that has no tray to start
-    ///     in. It is un-minimised through Photino rather than restored by handle, because the native
-    ///     handle is not published until the message loop runs, and the pending hide is cancelled.
-    /// </summary>
     /// <summary>
     ///     Shows the window that was due to start in the tray, on a desktop that has no tray to start
     ///     in. The window is already created but not yet shown, so the created handler shows it: the
@@ -300,12 +326,38 @@ internal partial class WindowManager
 
         _hideWhenRendered = false;
         RunOnMainWindow(() => Hide(window));
+        _pageSuspension?.Hidden();
+    }
+
+    /// <summary>
+    ///     The page is frozen or gone, so the shared gate is closed again: a push sent now would land on
+    ///     a page that is not there. Re-attaching keeps the window and clears the ready flag.
+    /// </summary>
+    private void HoldPushes()
+    {
+        WebViewEvents.Detach();
+
+        if (_mainWindow is { } window)
+            WebViewEvents.Attach(window);
+    }
+
+    /// <summary>
+    ///     Asks a resumed page to report in, which is what opens the gate again: a frozen page (Windows)
+    ///     answers at once, a dropped one (Linux) once it has loaded.
+    /// </summary>
+    private void AskToReportIn()
+    {
+        var message = Try.Run(() => NativeBridge.SerializeEvent("app.resume")).GetOrNull();
+
+        if (message is not null)
+            RunOnMainWindow(() => _mainWindow?.SendWebMessage(message));
     }
 
     public void Exit()
     {
         WebViewEvents.Detach();
         _allowClose = true;
+        _pageSuspension?.Dispose();
         _webViewRecovery?.Dispose();
         RunOnMainWindow(() => _mainWindow?.Close());
     }

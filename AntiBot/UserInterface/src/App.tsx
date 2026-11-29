@@ -145,6 +145,13 @@ export default function App() {
                 return;
             }
 
+            if (message.type === "app.resume") {
+                // The host holds its pushes until this arrives: the frozen page answers at once, a
+                // dropped one has just mounted and is about to report ready.
+                window.setTimeout(() => Native.send({type: "app.ready"}), 200);
+                return;
+            }
+
             if (message.type !== "app.navigate")
                 return;
 
