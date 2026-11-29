@@ -34,7 +34,6 @@ internal static class DataPlane
     public const ushort BatchPreviewKind = 5;
     public const ushort BatchStateKind = 6;
     public const ushort BotsKind = 7;
-    public const ushort CommunityKind = 8;
 
     private const int DefaultLogLines = 5000;
     private const int MaxLogLines = 20_000;
@@ -73,7 +72,6 @@ internal static class DataPlane
             case "operations": return Block(Operations());
             case "requests": return Block(Requests());
             case "bots": return Block(Bots());
-            case "community": return Block(Community());
             case "batch-state": return Block(BatchState());
             case "log": return Block(Log(query));
             case "avatar": return Avatar(Uri.UnescapeDataString(rest));
@@ -205,36 +203,6 @@ internal static class DataPlane
                 bot.AvatarUrl ?? "", Reasons(bot.Reasons)
             ],
                 bot.Threat, bot.FirstSeen, bot.LastSeen, bot.Sightings);
-
-        return block;
-    }
-
-    /// <summary>The downloaded shared list; its rows can also drive the automatic actions.</summary>
-    private static DataBlock Community()
-    {
-        var snapshot = CommunityService.Instance.DataSnapshot;
-
-        var block = new DataBlock(CommunityKind)
-            .Meta("count", snapshot.Bots.Count.ToString(CultureInfo.InvariantCulture))
-            .Meta("updatedAt", snapshot.UpdatedAt)
-            .Text("userId")
-            .Text("name")
-            .Text("trust")
-            .Text("platform")
-            .Text("firstSeen")
-            .Text("lastSeen")
-            .Text("reasons")
-            .Number("threat")
-            .Number("sightings");
-
-        foreach (var bot in snapshot.Bots)
-            block.Row(
-            [
-                bot.UserId, bot.DisplayName, bot.Trust ?? "", bot.Platform ?? "",
-                bot.FirstSeen ?? "", bot.LastSeen ?? "",
-                string.Join('\u001f', bot.Reasons)
-            ],
-                bot.Threat, bot.Sightings);
 
         return block;
     }

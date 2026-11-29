@@ -31,18 +31,11 @@ internal partial class ThreatActionService
     {
         InstanceService.Instance.Published += OnSnapshot;
         InstanceService.Instance.Observed += OnObserved;
-        CommunityService.Instance.Changed += OnCommunityChanged;
 
         // Scoring has its own loop: a profile lookup must never hold up the log reader, and a bot
         // that only shows a leave line still gets scored before it is gone.
         _ = Task.Run(ScoreObservedAsync);
     }
-
-    /// <summary>
-    ///     The shared list arrived or changed. Sweep the current instance again, so someone already
-    ///     inside is acted on once the download finishes.
-    /// </summary>
-    private void OnCommunityChanged() => _ = Task.Run(() => Sweep(InstanceService.Instance.DataSnapshot));
 
     private void OnObserved(string userId, string name) => _observations.Writer.TryWrite((userId, name));
 
@@ -96,10 +89,7 @@ internal partial class ThreatActionService
         if (settings.Whitelist.Contains(user.UserId, StringComparer.OrdinalIgnoreCase))
             return;
 
-        // A row in the shared list is already a detection; the local score does not have to reach
-        // the threshold again.
-        var community = settings.UseCommunityList ? CommunityService.Instance.Get(user.UserId) : null;
-        if (community is null && user.Threat < settings.ThreatThreshold)
+        if (user.Threat < settings.ThreatThreshold)
             return;
 
         lock (_gate)
@@ -107,7 +97,7 @@ internal partial class ThreatActionService
                 return;
 
         WarnSignedOut(user, settings);
-        _ = ActAsync(user, settings, community);
+        _ = ActAsync(user, settings);
     }
 
     /// <summary>
@@ -129,9 +119,9 @@ internal partial class ThreatActionService
             new PhotinoNotificationOptions { Action = "account" });
     }
 
-    private async Task ActAsync(InstanceUser user, AppSettings settings, CommunityBot? community)
+    private async Task ActAsync(InstanceUser user, AppSettings settings)
     {
-        var detail = Describe(user, community);
+        var detail = Describe(user);
         var avatar = user.IconUrl ?? user.AvatarUrl;
 
         // Closing the client is the only action that can beat an avatar download, and it waits for
@@ -189,8 +179,7 @@ internal partial class ThreatActionService
             return;
         if (request.User.IsFriend)
             return;
-        var community = settings.UseCommunityList ? CommunityService.Instance.Get(request.UserId) : null;
-        if (community is null && request.User.Threat < settings.ThreatThreshold)
+        if (request.User.Threat < settings.ThreatThreshold)
             return;
         if (settings.Whitelist.Contains(request.UserId, StringComparer.OrdinalIgnoreCase))
             return;
@@ -214,7 +203,7 @@ internal partial class ThreatActionService
 
             await Database.Instance.SetFriendRequestRejectedAsync(request.Id, true, _stop.Token);
             await OperationService.Instance.LogAsync("rejectRequest", request.UserId, request.User.Name,
-                Describe(request.User, community), request.User.IconUrl ?? request.User.AvatarUrl);
+                Describe(request.User), request.User.IconUrl ?? request.User.AvatarUrl);
         }
         finally
         {
@@ -232,7 +221,7 @@ internal partial class ThreatActionService
 
         await Database.Instance.SetFriendRequestRejectedAsync(request.Id, false, _stop.Token);
         await OperationService.Instance.LogAsync("undoReject", request.UserId, request.User.Name,
-            Describe(request.User, null), request.User.IconUrl ?? request.User.AvatarUrl);
+            Describe(request.User), request.User.IconUrl ?? request.User.AvatarUrl);
     }
 
     /// <summary>Sends the local actions, which need no server and never wait behind the API calls.</summary>
@@ -261,19 +250,14 @@ internal partial class ThreatActionService
     }
 
     /// <summary>One player, with the profile summary an operation records.</summary>
-    private static string Describe(InstanceUser user, CommunityBot? community)
+    private static string Describe(InstanceUser user)
     {
         var reasons = new List<string>();
 
         if (user.ThreatReasons is { Length: > 0 } list)
             reasons.AddRange(list.Select(DescribeReason));
 
-        if (community is not null)
-            reasons.Add($"community_list({community.Threat})");
-
-        var score = Math.Max(user.Threat, community?.Threat ?? 0);
-
-        return score + (reasons.Count > 0 ? " · " + string.Join(", ", reasons) : "");
+        return user.Threat + (reasons.Count > 0 ? " · " + string.Join(", ", reasons) : "");
     }
 
     /// <summary>

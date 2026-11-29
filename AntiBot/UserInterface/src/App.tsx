@@ -19,7 +19,6 @@ import {useAuth} from "./hooks/useAuth";
 import {AccountPage} from "./pages/AccountPage";
 import {BatchPage} from "./pages/BatchPage";
 import {BotsPage} from "./pages/BotsPage";
-import {CommunityPage} from "./pages/CommunityPage";
 import {DebugPage} from "./pages/DebugPage";
 import {HomePage} from "./pages/HomePage";
 import {InstancePage} from "./pages/InstancePage";
@@ -185,9 +184,7 @@ export default function App() {
                                             ? <OperationsPage/>
                                             : page === "bots"
                                                 ? <BotsPage debug={info?.debug ?? false} signedIn={signedIn}/>
-                                                : page === "community"
-                                                    ? <CommunityPage/>
-                                                    : page === "account"
+                                                : page === "account"
                                                 ? <AccountPage initial={auth} ready={ready} expired={authExpired}/>
                                                 : page === "debug"
                                                     ? <DebugPage/>

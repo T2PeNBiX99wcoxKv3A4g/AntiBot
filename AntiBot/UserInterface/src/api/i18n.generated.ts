@@ -14,7 +14,6 @@ declare module "@photino-net-utils/bridge"
         "account_created_years_years_ago": true;
         "account_created_yesterday": true;
         "actions_follow_the_switches_under_automatic_protection": true;
-        "act_on_users_in_the_downloaded_community_list_false_positives_can_be_whitelisted": true;
         "add": true;
         "added_count_bots_to_the_bot_list": true;
         "added_from_batch": true;
@@ -102,18 +101,6 @@ declare module "@photino-net-utils/bridge"
         "close_vr_chat_so_the_client_has_as_little_chance_as_possible_to_download_and_cache_their_avatar": true;
         "code_from_your_authenticator_app": true;
         "code_vr_chat_emailed_you": true;
-        "community_list": true;
-        "community_list_description": true;
-        "community_list_empty": true;
-        "community_list_is_downloaded_automatically_and_used_by_automatic_protection": true;
-        "community_list_updated": true;
-        "community_upload_explanation": true;
-        "community_upload_failed": true;
-        "community_upload_file_saved": true;
-        "community_upload_save_and_open": true;
-        "community_upload_show_folder": true;
-        "community_upload_title": true;
-        "community_upload_withdraw": true;
         "configurable": true;
         "confirm_clear": true;
         "confirm_reset_every_setting": true;
@@ -142,7 +129,6 @@ declare module "@photino-net-utils/bridge"
         "done": true;
         "downloading_the_update": true;
         "download_and_install": true;
-        "download_community_list": true;
         "download_complete": true;
         "do_not_close_vr_chat_while_a_vr_headset_is_in_use_quitting_from_vr_is_disruptive": true;
         "do_not_remember": true;
@@ -178,8 +164,6 @@ declare module "@photino-net-utils/bridge"
         "error.auth_unlock_failed": true;
         "error.auth_unlock_password": true;
         "error.bots_export": true;
-        "error.community_list": true;
-        "error.community_save": true;
         "error.debug_user_missing": true;
         "error.debug_user_not_found": true;
         "error.export": true;
@@ -187,7 +171,6 @@ declare module "@photino-net-utils/bridge"
         "error.invalid_log_directory": true;
         "error.log_directory_missing": true;
         "error.no_log": true;
-        "error.only_github_links": true;
         "error.only_vrchat_links": true;
         "error.open_folder": true;
         "error.open_logs_failed": true;
@@ -272,7 +255,6 @@ declare module "@photino-net-utils/bridge"
         "live_output_of_vr_chat_s_log_while_it_is_running": true;
         "loading": true;
         "loading_the_changelog": true;
-        "local_list": true;
         "log_files_are_written_to": true;
         "log_folder_not_found": true;
         "log_source": true;
@@ -319,7 +301,6 @@ declare module "@photino-net-utils/bridge"
         "opens_vr_chat_s_quick_menu_when_osc_is_working": true;
         "open_account": true;
         "open_folder": true;
-        "open_github": true;
         "open_in_the_tray_instead_of_showing_the_window": true;
         "open_log_folder": true;
         "open_on_vrchat_com": true;
@@ -503,7 +484,6 @@ declare module "@photino-net-utils/bridge"
         "unlock_with_windows_hello": true;
         "update_cancelled": true;
         "updating_anti_bot": true;
-        "upload_this_list": true;
         "up_to_date_version_is_the_newest_version": true;
         "user": true;
         "username": true;
@@ -511,7 +491,6 @@ declare module "@photino-net-utils/bridge"
         "user_check": true;
         "user_id": true;
         "use_a_device_code": true;
-        "use_the_community_list": true;
         "use_vr_chat_s_folder": true;
         "use_your_vr_chat_account_or_scan_the_code_instead": true;
         "verify": true;
