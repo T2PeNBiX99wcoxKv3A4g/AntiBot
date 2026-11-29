@@ -6,8 +6,34 @@ import noticeJa from "../../../Resources/i18n/Notice.ja.md?raw";
 import noticeZhCn from "../../../Resources/i18n/Notice.zh-CN.md?raw";
 import noticeZhTw from "../../../Resources/i18n/Notice.zh-TW.md?raw";
 
-/** The notice this build asks for; changing it shows the new notice once more. */
-export const NOTICE_ID = "bot-limits-2026-11";
+/** The date in the notice's comment line; bumping it shows the notice once more. */
+const NOTICE_DATE = /^<!--\s*notice:\s*(\d{4}-\d{2}-\d{2})\s*-->/;
+
+/**
+ * What the settings remember: the newest date among the four files, so bumping any language shows
+ * the notice to everyone, and switching the interface language never brings a read notice back.
+ * Without a date line the English text stands in, so an edit still shows it again.
+ */
+export const NOTICE_VERSION = [noticeEn, noticeJa, noticeZhCn, noticeZhTw]
+    .map((source) => NOTICE_DATE.exec(source)?.[1])
+    .filter((date): date is string => date !== undefined)
+    .sort()
+    .at(-1) ?? hash(noticeEn);
+
+/** The Markdown without its comment line, which carries the date rather than text. */
+function noticeBody(source: string): string {
+    return source.replace(NOTICE_DATE, "").trimStart();
+}
+
+function hash(text: string): string {
+    let value = 0x811c9dc5;
+    for (let index = 0; index < text.length; index++) {
+        value ^= text.charCodeAt(index);
+        value = Math.imul(value, 0x01000193);
+    }
+
+    return (value >>> 0).toString(16);
+}
 
 /** The text per interface language; English covers anything without its own file. */
 const notices: Record<string, string> = {
@@ -51,7 +77,7 @@ export function AnnouncementDialog({onClose}: { onClose: () => void }) {
                 </Head>
 
                 <Body data-selectable="true" ref={body} tabIndex={0}>
-                    <Prose source={notices[locale] ?? noticeEn}/>
+                    <Prose source={noticeBody(notices[locale] ?? noticeEn)}/>
                     <End ref={end}/>
                 </Body>
 

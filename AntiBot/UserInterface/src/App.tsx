@@ -10,7 +10,7 @@ import {
 } from "@photino-net-utils/bridge";
 import {getSettings, markNoticeSeen, normalizeTheme} from "./api/settings";
 import {type AppInfo, getAppInfo, getUpdateStatus, type UpdateCheck} from "./api/system";
-import {AnnouncementDialog, NOTICE_ID} from "./components/AnnouncementDialog";
+import {AnnouncementDialog, NOTICE_VERSION} from "./components/AnnouncementDialog";
 import {Sidebar} from "./components/Sidebar";
 import {XIcon} from "./components/Icons";
 import {TitleBar} from "./components/TitleBar";
@@ -225,12 +225,12 @@ export default function App() {
             <ResizeHandles/>
             <ContextMenu/>
 
-            {(noticeOpen || (noticeSeen !== null && noticeSeen !== NOTICE_ID)) && (
+            {(noticeOpen || (noticeSeen !== null && noticeSeen !== NOTICE_VERSION)) && (
                 <AnnouncementDialog
                     onClose={() => {
                         setNoticeOpen(false);
-                        setNoticeSeen(NOTICE_ID);
-                        void markNoticeSeen(NOTICE_ID).catch(() => undefined);
+                        setNoticeSeen(NOTICE_VERSION);
+                        void markNoticeSeen(NOTICE_VERSION).catch(() => undefined);
                     }}
                 />
             )}
