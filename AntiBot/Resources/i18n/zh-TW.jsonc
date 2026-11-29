@@ -28,7 +28,6 @@
 
   "notice_title": "重要公告",
   "scroll_to_the_end_to_close": "請捲動至底部以關閉。",
-  "shows_the_startup_notice_again": "再次顯示啟動公告。仍然需要讀到最後。",
   "show_the_notice": "顯示公告",
   "live_output_of_vr_chat_s_log_while_it_is_running": "即時顯示 VRChat 執行時的日誌。",
   "players_in_your_vr_chat_instance_from_the_api_once_signed_in": "登入後從 API 顯示 VRChat 實例中的玩家。",

@@ -397,7 +397,6 @@ declare module "@photino-net-utils/bridge"
         "set_the_avatar_id_in_the_settings_first": true;
         "showing_placeholder_data": true;
         "showing_real_data": true;
-        "shows_the_startup_notice_again": true;
         "show_level_lines": true;
         "show_password": true;
         "show_the_avatar_id": true;

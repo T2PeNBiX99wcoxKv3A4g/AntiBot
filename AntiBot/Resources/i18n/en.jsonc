@@ -32,7 +32,6 @@
 
   "notice_title": "Important notice",
   "scroll_to_the_end_to_close": "Please scroll to the end to close.",
-  "shows_the_startup_notice_again": "Shows the startup notice again. Reading it to the end is still required.",
   "show_the_notice": "Show the notice",
   "live_output_of_vr_chat_s_log_while_it_is_running": "Live output of VRChat's log while it is running.",
   "players_in_your_vr_chat_instance_from_the_api_once_signed_in": "Players in your VRChat instance, from the API once signed in.",

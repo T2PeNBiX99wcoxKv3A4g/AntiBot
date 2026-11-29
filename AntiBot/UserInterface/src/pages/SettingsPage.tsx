@@ -67,6 +67,8 @@ const SECTIONS: { id: string; label: LocalizationKey }[] = [
 
 interface SettingsPageProps {
     info: AppInfo | null;
+    /** Brings the startup notice back, for when it needs another look. */
+    onShowNotice: () => void;
 }
 
 type UpdateDialogPhase = UpdateProgress["phase"] | "installing";
@@ -80,7 +82,7 @@ interface UpdateDialogState {
     error?: string;
 }
 
-export function SettingsPage({info}: SettingsPageProps) {
+export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
     const t = useTranslation();
     const [directory, setDirectory] = useState("");
     const [defaultDirectory, setDefaultDirectory] = useState("");
@@ -953,9 +955,13 @@ export function SettingsPage({info}: SettingsPageProps) {
                     {resetDone && <ResetDone>{t("settings_restored_to_their_defaults")}</ResetDone>}
                 </ResetRow>
 
-                <AttributionLink onClick={() => setAttributionOpen(true)} type="button">
+                <FooterLink onClick={onShowNotice} type="button">
+                    {t("show_the_notice")}
+                </FooterLink>
+
+                <FooterLink onClick={() => setAttributionOpen(true)} type="button">
                     {t("open_source_attribution")}
-                </AttributionLink>
+                </FooterLink>
 
                 <Suspense fallback={null}>
                     {attributionOpen && <AttributionPage onClose={() => setAttributionOpen(false)}/>}
@@ -1570,7 +1576,7 @@ const ResetDone = styled.span`
 `;
 
 /** A quiet line at the very bottom that opens the notices page. */
-const AttributionLink = styled.button`
+const FooterLink = styled.button`
     align-self: flex-start;
     padding: 0;
     border: none;

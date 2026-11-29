@@ -196,8 +196,8 @@ export default function App() {
                                                         ? <AccountPage initial={auth} ready={ready}
                                                                        expired={authExpired}/>
                                                         : page === "debug"
-                                                            ? <DebugPage onShowNotice={() => setNoticeOpen(true)}/>
-                                                            : <SettingsPage info={info}/>}
+                                                            ? <DebugPage/>
+                                                            : <SettingsPage info={info} onShowNotice={() => setNoticeOpen(true)}/>}
                     </Content>
 
                     <Footer>

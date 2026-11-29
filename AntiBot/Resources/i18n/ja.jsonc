@@ -28,7 +28,6 @@
 
   "notice_title": "重要なお知らせ",
   "scroll_to_the_end_to_close": "最後までスクロールすると閉じられます。",
-  "shows_the_startup_notice_again": "スタートアップの公告をもう一度表示します。最後まで読む必要があります。",
   "show_the_notice": "公告を表示",
   "live_output_of_vr_chat_s_log_while_it_is_running": "VRChat の実行中ログをリアルタイム表示します。",
   "players_in_your_vr_chat_instance_from_the_api_once_signed_in": "サインイン後は API からインスタンス内のプレイヤーを表示します。",
