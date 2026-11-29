@@ -180,21 +180,12 @@ internal static class Program
     ///     hides it when there is really something to restore it from.
     /// </summary>
     /// <remarks>
-    ///     The native icon reports through the window's message queue, so it is created after the
-    ///     window is. A primary click shows the window; the menu is what the other button opens. GTK's
-    ///     status icon only exists on X11, so a Wayland session has no tray at all and asking for one
-    ///     would hide the window where nothing can bring it back.
+    ///     The icon reports through the window's message queue, so it is created after the window is.
+    ///     A primary click shows the window; the menu is what the other button opens.
     /// </remarks>
     private static bool StartTray(string? iconPath)
     {
         var manager = WindowManager.Instance;
-
-        if (OperatingSystem.IsLinux() && LinuxDiagnostics.IsWayland)
-        {
-            // GTK's status icon only exists on X11, so a Wayland session has no tray to hide into.
-            Log.Information("No tray icon: GTK's status icon needs an X11 display");
-            return false;
-        }
 
         return PhotinoTray.Show(
             Constants.WindowTitle,
