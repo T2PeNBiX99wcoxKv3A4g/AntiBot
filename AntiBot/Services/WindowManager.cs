@@ -22,7 +22,7 @@ internal partial class WindowManager
     ///     How long the window stays out of sight before its page is dropped. A window opened again
     ///     inside that time is exactly as fast as before, which is why it is not immediate.
     /// </summary>
-    private static readonly TimeSpan SuspendDelay = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan SuspendDelay = TimeSpan.FromMinutes(1);
 
     private readonly HashSet<string> _notifyAgain = [];
     private readonly Lock _notifyGate = new();
