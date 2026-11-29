@@ -32,6 +32,10 @@
       },
       "description": "Pages the home page leaves out; empty shows a card for every page."
     },
+    "seenNotice": {
+      "type": "string",
+      "description": "The startup notice that has been read to the end; empty shows it again."
+    },
     "avatarApiProviders": {
       "type": "array",
       "items": {

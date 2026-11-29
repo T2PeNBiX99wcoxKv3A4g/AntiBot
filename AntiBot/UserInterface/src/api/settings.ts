@@ -39,6 +39,14 @@ export async function setHomeHiddenPages(pages: string[]): Promise<string[]> {
     return (await saveSettings({...view, homeHiddenPages: pages})).homeHiddenPages;
 }
 
+/** Records that the startup notice was read to the end, so it is not shown again. */
+export async function markNoticeSeen(id: string): Promise<string> {
+    if (!Native.available) return id;
+
+    const view = await getSettings();
+    return (await saveSettings({...view, seenNotice: id})).seenNotice;
+}
+
 /** The whitelisted users, described like the instance list describes a player. */
 export async function getWhitelistPeople(): Promise<InstanceUser[]> {
     if (!Native.available) return [];

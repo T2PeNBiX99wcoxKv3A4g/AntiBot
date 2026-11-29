@@ -116,7 +116,7 @@ export function BotsPage({signedIn, debug}: { signedIn: boolean; debug: boolean 
                 </Head>
 
                 {editing && (
-                    <EditHint>{t("only_edit_mode_can_remove_a_bot_so_an_accidental_click_cannot_delete_it")}</EditHint>
+                    <EditHint>{t("edit_mode_is_on")}</EditHint>
                 )}
 
                 {notice && <Notice $ok={notice.ok}>{notice.text}</Notice>}

@@ -36,6 +36,10 @@ public sealed record AppSettings
     [Setting(Comment = "Pages the home page leaves out; empty shows a card for every page.")]
     public string[] HomeHiddenPages { get; init; } = [];
 
+    /// <summary>The startup notice that has been read to the end; empty shows it again.</summary>
+    [Setting(Comment = "The startup notice that has been read to the end; empty shows it again.")]
+    public string SeenNotice { get; init; } = "";
+
     [Setting(Comment = "Avatar-name lookup endpoints, tried in order.")]
     public string[] AvatarApiProviders { get; init; } = DefaultAvatarApiProviders;
 

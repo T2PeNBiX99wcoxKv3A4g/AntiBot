@@ -133,6 +133,7 @@ declare module "@photino-net-utils/bridge"
         "do_not_close_vr_chat_while_a_vr_headset_is_in_use_quitting_from_vr_is_disruptive": true;
         "do_not_remember": true;
         "edit": true;
+        "edit_mode_is_on": true;
         "email_code": true;
         "enabled": true;
         "enable_at_least_one_api_action_under_automatic_protection_first": true;
@@ -275,6 +276,7 @@ declare module "@photino-net-utils/bridge"
         "nothing_is_written_the_next_launch_signs_in_again": true;
         "nothing_matches": true;
         "nothing_on_disk": true;
+        "notice_title": true;
         "not_listening": true;
         "not_running": true;
         "not_signed_in": true;
@@ -295,7 +297,6 @@ declare module "@photino-net-utils/bridge"
         "one_of_your_recovery_codes": true;
         "online": true;
         "only_avatars_in_your_favourites_your_recents_or_your_own_uploads_can_be_used_paste_the_avatar_s_link_or_its_id_avtr": true;
-        "only_edit_mode_can_remove_a_bot_so_an_accidental_click_cannot_delete_it": true;
         "only_the_vr_chat_session_cookie_is_stored_never_your_password_every_mode_except_do_not_remember_encrypts_it_at_rest_the_difference_is_what_unlocks_it": true;
         "only_vr_chat_s_local_log_is_read_the_player_list_and_instance_details_can_be_wrong_when_more_than_one_client_runs_and_status_platform_and_avatar_names_are_unavailable": true;
         "opens_vr_chat_s_quick_menu_when_osc_is_working": true;
@@ -384,7 +385,9 @@ declare module "@photino-net-utils/bridge"
         "save_every_line_read_so_far_to_a_file": true;
         "saving": true;
         "scan_the_code_or_open_the_link_and_approve_it_in_the_vr_chat_app_or_site": true;
+        "scroll_to_the_end_to_close": true;
         "scroll_to_the_newest_line_again": true;
+        "select_all": true;
         "select_a_library_to_read_its_license": true;
         "sent_to_port_port_if_the_quick_menu_opened_osc_is_working": true;
         "session_expired_automatic_protection_is_off": true;
@@ -394,9 +397,11 @@ declare module "@photino-net-utils/bridge"
         "set_the_avatar_id_in_the_settings_first": true;
         "showing_placeholder_data": true;
         "showing_real_data": true;
+        "shows_the_startup_notice_again": true;
         "show_level_lines": true;
         "show_password": true;
         "show_the_avatar_id": true;
+        "show_the_notice": true;
         "show_the_username": true;
         "signed_in": true;
         "signed_in_to_vr_chat": true;

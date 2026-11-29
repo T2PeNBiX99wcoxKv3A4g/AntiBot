@@ -37,7 +37,7 @@ internal sealed class SettingsService() : SettingsServiceBase<SettingsService, A
             settings.AutoCloseVrchat, settings.AutoSafeMode, settings.AutoSafeAvatar, settings.SafeAvatarId,
             settings.SkipCloseInVr, settings.AutoRejectFriendRequests, settings.ThreatThreshold,
             settings.Whitelist, settings.Language, settings.StartHidden, settings.HomeHiddenPages,
-            settings.OscPort, settings.Theme);
+            settings.SeenNotice, settings.OscPort, settings.Theme);
 
     protected override string? Validate(AppSettings settings) =>
         string.IsNullOrWhiteSpace(settings.LogDirectory)

@@ -8,8 +8,9 @@ import {
     useTranslation,
     useWindowCorners
 } from "@photino-net-utils/bridge";
-import {getSettings, normalizeTheme} from "./api/settings";
+import {getSettings, markNoticeSeen, normalizeTheme} from "./api/settings";
 import {type AppInfo, getAppInfo, getUpdateStatus, type UpdateCheck} from "./api/system";
+import {AnnouncementDialog, NOTICE_ID} from "./components/AnnouncementDialog";
 import {Sidebar} from "./components/Sidebar";
 import {XIcon} from "./components/Icons";
 import {TitleBar} from "./components/TitleBar";
@@ -49,6 +50,10 @@ export default function App() {
     const [noticeDismissed, setNoticeDismissed] = useState(false);
     const [pendingSettingsSection, setPendingSettingsSection] = useState<string | null>(null);
     const [theme, setTheme] = useState<ThemeMode>("system");
+    // null until the settings answer; an id other than the current notice keeps the dialog closed.
+    const [noticeSeen, setNoticeSeen] = useState<string | null>(null);
+    // The debug page can ask for the notice again; true shows it whatever the settings say.
+    const [noticeOpen, setNoticeOpen] = useState(false);
     const corners = useWindowCorners();
     // The log is only read while its page is on screen: the viewer would otherwise fetch and render
     // thousands of lines on every start, which is the first thing a home page avoids.
@@ -71,7 +76,10 @@ export default function App() {
 
     // The theme lives in the settings; the host pushes settings.changed after every save.
     useEffect(() => {
-        void getSettings().then((settings) => setTheme(normalizeTheme(settings.theme)), () => undefined);
+        void getSettings().then((settings) => {
+            setTheme(normalizeTheme(settings.theme));
+            setNoticeSeen(settings.seenNotice ?? "");
+        }, () => setNoticeSeen(""));
 
         return Native.on((message) => {
             if (message.type === "settings.changed")
@@ -187,7 +195,7 @@ export default function App() {
                                                 : page === "account"
                                                 ? <AccountPage initial={auth} ready={ready} expired={authExpired}/>
                                                 : page === "debug"
-                                                    ? <DebugPage/>
+                                                    ? <DebugPage onShowNotice={() => setNoticeOpen(true)}/>
                                                     : <SettingsPage info={info}/>}
                     </Content>
 
@@ -215,6 +223,16 @@ export default function App() {
 
             <ResizeHandles/>
             <ContextMenu/>
+
+            {(noticeOpen || (noticeSeen !== null && noticeSeen !== NOTICE_ID)) && (
+                <AnnouncementDialog
+                    onClose={() => {
+                        setNoticeOpen(false);
+                        setNoticeSeen(NOTICE_ID);
+                        void markNoticeSeen(NOTICE_ID).catch(() => undefined);
+                    }}
+                />
+            )}
         </Root>
     );
 }

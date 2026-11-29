@@ -14,6 +14,8 @@ interface MenuState {
     selection: string;
     editable: HTMLElement | null;
     userId: string | null;
+    /** A block that asks for a menu even without a selection (copyable text). */
+    selectable: HTMLElement | null;
 }
 
 function isTextControl(element: Element | null): element is HTMLElement {
@@ -89,12 +91,13 @@ export function ContextMenu() {
             const target = event.target instanceof Element ? event.target : null;
             const selection = window.getSelection()?.toString().trim() ?? "";
             const row = target?.closest<HTMLElement>("[data-user-id]");
+            const selectable = target?.closest<HTMLElement>("[data-selectable]") ?? null;
             const editable =
                 findEditable(target) ??
                 findEditable(document.activeElement instanceof Element ? document.activeElement : null);
 
             // Nothing to offer means no menu at all.
-            if (!selection && !row && !editable) {
+            if (!selection && !row && !editable && !selectable) {
                 setMenu(null);
                 return;
             }
@@ -106,6 +109,7 @@ export function ContextMenu() {
                 selection,
                 editable,
                 userId: row?.dataset.userId ?? null,
+                selectable,
             });
         };
 
@@ -154,6 +158,16 @@ export function ContextMenu() {
         }
     };
 
+    /** Selects the whole block, so it can be copied with the keyboard or the menu. */
+    const selectAll = (element: HTMLElement) => {
+        setMenu(null);
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+    };
+
     const paste = async (editable: HTMLElement) => {
         setMenu(null);
         try {
@@ -192,6 +206,11 @@ export function ContextMenu() {
                             {t("copy")}
                         </Item>
                     )}
+                    {menu.selectable && (
+                        <Item onClick={() => selectAll(menu.selectable!)} type="button">
+                            {t("select_all")}
+                        </Item>
+                    )}
                     {menu.userId && (
                         <Item onClick={() => void copy(menu.userId!)} type="button">
                             {t("copy_id")}
@@ -221,7 +240,7 @@ export function ContextMenu() {
 
 const Menu = styled.div`
     position: fixed;
-    z-index: 2000;
+    z-index: 4000;
     min-width: 210px;
     padding: 4px;
     border: 1px solid var(--border-color);
@@ -255,7 +274,7 @@ const Toast = styled.div`
     position: fixed;
     left: 50%;
     bottom: 24px;
-    z-index: 2001;
+    z-index: 4001;
     transform: translateX(-50%);
     padding: 8px 14px;
     border: 1px solid rgba(74, 222, 128, 0.3);

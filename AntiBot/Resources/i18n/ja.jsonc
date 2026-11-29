@@ -25,6 +25,11 @@
   "anti_bot_follows_your_vr_chat_log_and_acts_on_what_it_finds": "AntiBot は VRChat のログを追いかけ、見つけたものに対処します。",
   "choose_which_pages_the_home_page_shows": "カードをクリックして、ホームに表示するページを選べます。",
   "no_cards_are_shown_on_the_home_page": "ホームに表示しているカードはありません。",
+
+  "notice_title": "重要なお知らせ",
+  "scroll_to_the_end_to_close": "最後までスクロールすると閉じられます。",
+  "shows_the_startup_notice_again": "スタートアップの公告をもう一度表示します。最後まで読む必要があります。",
+  "show_the_notice": "公告を表示",
   "live_output_of_vr_chat_s_log_while_it_is_running": "VRChat の実行中ログをリアルタイム表示します。",
   "players_in_your_vr_chat_instance_from_the_api_once_signed_in": "サインイン後は API からインスタンス内のプレイヤーを表示します。",
   "every_incoming_request_anti_bot_has_recorded_with_the_sender_s_profile": "AntiBot が記録したフレンドリクエストと送信者のプロフィールです。",
@@ -196,7 +201,7 @@
   "add_test_bot": "テストボットを追加",
   "added_test_bot_entries": "テストボットを {count} 件追加しました。",
 
-  "only_edit_mode_can_remove_a_bot_so_an_accidental_click_cannot_delete_it": "削除できるのは編集モードだけです。誤クリックで消えることはありません。",
+  "edit_mode_is_on": "編集中です。",
   "export_as_json": "JSON で書き出す",
   "export_as_csv": "CSV で書き出す",
   "exported_count_bots_to_path": "{count} 件のボットを {path} に書き出しました",
@@ -396,6 +401,7 @@
   "added_to_whitelist": "ホワイトリストに追加しました",
   "removed_from_whitelist": "ホワイトリストから削除しました",
   "copy": "コピー",
+  "select_all": "すべて選択",
   "paste": "貼り付け",
   "copied": "コピーしました",
   "copy_id": "ID をコピー",

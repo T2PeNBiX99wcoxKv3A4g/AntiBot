@@ -14,6 +14,8 @@ export interface AppSettingsGenerated {
     startHidden: boolean;
     /** Pages the home page leaves out; empty shows a card for every page. */
     homeHiddenPages: string[];
+    /** The startup notice that has been read to the end; empty shows it again. */
+    seenNotice: string;
     /** Avatar-name lookup endpoints, tried in order. */
     avatarApiProviders: string[];
     /** Block a user whose threat reaches the threshold. */

@@ -55,7 +55,7 @@ export function HomePage({debug, onNavigate}: HomePageProps) {
                 ? <Empty>{t("no_cards_are_shown_on_the_home_page")}</Empty>
                 : (
                     <Grid>
-                        {cards.map((page) => {
+                        {(editing ? cards : shown).map((page) => {
                             const {icon: Icon, title, subtitle} = pageMeta[page];
                             const visible = !hidden.includes(page);
 

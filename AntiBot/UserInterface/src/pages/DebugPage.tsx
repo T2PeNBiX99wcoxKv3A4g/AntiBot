@@ -6,15 +6,32 @@ import {closeVrchat, type DebugUserResult, enableSafeMode, scoreUser, switchAvat
 import {type OscStatus, oscStatus} from "../api/osc";
 
 /** Debug builds only: the actions that are hard to trigger for real. */
-export function DebugPage() {
+export function DebugPage({onShowNotice}: { onShowNotice: () => void }) {
     return (
         <Page>
+            <Notice onShow={onShowNotice}/>
             <FakeData/>
             <CloseClient/>
             <SafeMode/>
             <SafeAvatar/>
             <UserCheck/>
         </Page>
+    );
+}
+
+/** Brings the startup notice back, so its text and the read-to-the-end gate can be checked. */
+function Notice({onShow}: { onShow: () => void }) {
+    const t = useTranslation();
+
+    return (
+        <Card>
+            <h2>{t("notice_title")}</h2>
+            <p>{t("shows_the_startup_notice_again")}</p>
+
+            <Actions>
+                <Primary onClick={onShow} type="button">{t("show_the_notice")}</Primary>
+            </Actions>
+        </Card>
     );
 }
 

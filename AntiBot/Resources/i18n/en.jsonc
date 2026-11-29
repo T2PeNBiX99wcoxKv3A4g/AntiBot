@@ -29,6 +29,11 @@
   "anti_bot_follows_your_vr_chat_log_and_acts_on_what_it_finds": "AntiBot follows your VRChat log and acts on what it finds.",
   "choose_which_pages_the_home_page_shows": "Click a card to choose whether the home page shows it.",
   "no_cards_are_shown_on_the_home_page": "No cards are shown on the home page.",
+
+  "notice_title": "Important notice",
+  "scroll_to_the_end_to_close": "Please scroll to the end to close.",
+  "shows_the_startup_notice_again": "Shows the startup notice again. Reading it to the end is still required.",
+  "show_the_notice": "Show the notice",
   "live_output_of_vr_chat_s_log_while_it_is_running": "Live output of VRChat's log while it is running.",
   "players_in_your_vr_chat_instance_from_the_api_once_signed_in": "Players in your VRChat instance, from the API once signed in.",
   "every_incoming_request_anti_bot_has_recorded_with_the_sender_s_profile": "Every incoming request AntiBot has recorded, with the sender's profile.",
@@ -202,7 +207,7 @@
   "add_test_bot": "Add test bot",
   "added_test_bot_entries": "Added {count} test bot(s).",
 
-  "only_edit_mode_can_remove_a_bot_so_an_accidental_click_cannot_delete_it": "Only edit mode can remove a row, so an accidental click cannot delete one.",
+  "edit_mode_is_on": "Edit mode is on.",
   "export_as_json": "Export as JSON",
   "export_as_csv": "Export as CSV",
   "exported_count_bots_to_path": "Exported {count} bot(s) to {path}",
@@ -400,6 +405,7 @@
   "added_to_whitelist": "Added to whitelist",
   "removed_from_whitelist": "Removed from whitelist",
   "copy": "Copy",
+  "select_all": "Select all",
   "paste": "Paste",
   "copied": "Copied",
   "copy_id": "Copy ID",

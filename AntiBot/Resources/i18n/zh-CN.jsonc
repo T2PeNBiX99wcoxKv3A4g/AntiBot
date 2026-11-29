@@ -25,6 +25,11 @@
   "anti_bot_follows_your_vr_chat_log_and_acts_on_what_it_finds": "AntiBot 会跟随 VRChat 日志，并对发现的问题进行处理。",
   "choose_which_pages_the_home_page_shows": "点击卡片即可选择首页是否显示该页面。",
   "no_cards_are_shown_on_the_home_page": "首页没有显示任何卡片。",
+
+  "notice_title": "重要公告",
+  "scroll_to_the_end_to_close": "请滚动到底部以关闭。",
+  "shows_the_startup_notice_again": "再次显示启动公告。仍然需要读到最后。",
+  "show_the_notice": "显示公告",
   "live_output_of_vr_chat_s_log_while_it_is_running": "实时显示 VRChat 运行时的日志。",
   "players_in_your_vr_chat_instance_from_the_api_once_signed_in": "登录后从 API 显示 VRChat 实例中的玩家。",
   "every_incoming_request_anti_bot_has_recorded_with_the_sender_s_profile": "AntiBot 记录的所有好友请求及发送者资料。",
@@ -196,7 +201,7 @@
   "add_test_bot": "添加测试机器人",
   "added_test_bot_entries": "已添加 {count} 个测试机器人。",
 
-  "only_edit_mode_can_remove_a_bot_so_an_accidental_click_cannot_delete_it": "只有编辑模式可以移除，避免误触删除。",
+  "edit_mode_is_on": "当前处于编辑模式。",
   "export_as_json": "导出为 JSON",
   "export_as_csv": "导出为 CSV",
   "exported_count_bots_to_path": "已导出 {count} 个机器人到 {path}",
@@ -396,6 +401,7 @@
   "added_to_whitelist": "已加入白名单",
   "removed_from_whitelist": "已从白名单移除",
   "copy": "复制",
+  "select_all": "全选",
   "paste": "粘贴",
   "copied": "已复制",
   "copy_id": "复制 ID",
