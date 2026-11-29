@@ -1,9 +1,10 @@
-import {memo, type ReactNode, useEffect, useMemo, useRef, useState} from "react";
+import {memo, type ReactNode, useEffect, useMemo, useState} from "react";
 import styled from "styled-components";
 import type {LocalizationKey} from "@photino-net-utils/bridge";
 import {useTranslation} from "@photino-net-utils/bridge";
 import {desktopAvailable, exportLog, type LogLine} from "../api/logs";
 import {ArrowDownIcon, DownloadIcon, LogIcon, SearchIcon, TrashIcon, XIcon} from "../components/Icons";
+import {VirtualLog} from "../components/VirtualLog";
 import type {VrchatLog} from "../hooks/useVrchatLog";
 
 const LEVELS = ["debug", "info", "warning", "error"] as const;
@@ -42,54 +43,8 @@ export function LogViewerPage({log}: { log: VrchatLog }) {
     const [follow, setFollow] = useState(true);
     const [exporting, setExporting] = useState(false);
     const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
-    const rowsRef = useRef<HTMLDivElement>(null);
-
-    /** True while the view is being scrolled to the bottom, so that motion is not read as the user
-     *  scrolling away and does not turn following off. */
-    const pinning = useRef(false);
 
     const visible = useMemo(() => filterLines(lines, query, hidden), [lines, query, hidden]);
-
-    // Every new line, even once the buffer is full and its length no longer changes.
-    const newestLine = lines.at(-1)?.id ?? 0;
-
-    // Keep the newest line in view while following. Rows use `content-visibility: auto`, so the
-    // height of the newest ones is only known once they come near the viewport: scroll now, again on
-    // the next frame, and once more after the browser has laid the new rows out.
-    useEffect(() => {
-        const element = rowsRef.current;
-        if (!follow || !element) return;
-
-        let frame = 0;
-        let settle = 0;
-        let timer = 0;
-
-        pinning.current = true;
-
-        const toBottom = () => {
-            element.scrollTop = element.scrollHeight;
-        };
-
-        toBottom();
-
-        frame = window.requestAnimationFrame(() => {
-            toBottom();
-            settle = window.requestAnimationFrame(toBottom);
-        });
-
-        timer = window.setTimeout(() => {
-            toBottom();
-            pinning.current = false;
-        }, 120);
-
-        return () => {
-            window.cancelAnimationFrame(frame);
-            window.cancelAnimationFrame(settle);
-            window.clearTimeout(timer);
-            pinning.current = false;
-        };
-        // Only new lines move the view: typing in the filter must not jump to the bottom.
-    }, [newestLine, follow]);
 
     useEffect(() => {
         if (!notice) return;
@@ -103,14 +58,6 @@ export function LogViewerPage({log}: { log: VrchatLog }) {
         if (!next.delete(level)) next.add(level);
         return next;
     });
-
-    const handleScroll = () => {
-        const element = rowsRef.current;
-        if (!element || pinning.current) return;
-
-        const atBottom = element.scrollHeight - element.scrollTop - element.clientHeight < 48;
-        if (atBottom !== follow) setFollow(atBottom);
-    };
 
     const exportLines = async () => {
         setNotice(null);
@@ -234,13 +181,20 @@ export function LogViewerPage({log}: { log: VrchatLog }) {
                         title={t("nothing_matches")}
                     />
                 ) : (
-                    <Rows onScroll={handleScroll} ref={rowsRef}>
-                        {visible.map(({line, level}) => line.level === "session" ? (
-                            <SessionDivider key={line.id}>{t("new_session")}</SessionDivider>
-                        ) : (
-                            <LogRow key={line.id} level={level} line={line} query={query}/>
-                        ))}
-                    </Rows>
+                    <VirtualLog
+                        count={visible.length}
+                        estimate={(index, width) => estimateRow(visible[index], width)}
+                        follow={follow}
+                        listKey={`${visible[0]?.line.id ?? 0}:${query}:${[...hidden].sort().join(",")}`}
+                        onFollowChange={setFollow}
+                        renderRow={(index) => {
+                            const {line, level} = visible[index];
+
+                            return line.level === "session"
+                                ? <SessionDivider>{t("new_session")}</SessionDivider>
+                                : <LogRow level={level} line={line} query={query}/>;
+                        }}
+                    />
                 )}
 
                 {!follow && visible.length > 0 && (
@@ -271,6 +225,19 @@ const LogRow = memo(function LogRow({line, level, query}: { line: LogLine; level
         </Row>
     );
 });
+
+/** A row's height, in whichever lines it wraps to, before it has been on screen to be measured. */
+const RowLineHeight = 19.55;
+const RowChrome = 62 + 34 + 20 + 28 + 2;
+
+function estimateRow(entry: VisibleLine | undefined, width: number): number {
+    if (!entry || entry.line.level === "session") return entry ? 34 : RowLineHeight;
+
+    const characters = Math.max(8, Math.floor((width - RowChrome) / (11.5 * 0.6)));
+    const lines = Math.max(1, Math.ceil(entry.line.message.length / characters));
+
+    return lines * RowLineHeight;
+}
 
 /** Applies the level and text filters, carrying a continuation line's level over from its parent. */
 function filterLines(lines: LogLine[], query: string, hidden: Set<string>): VisibleLine[] {
@@ -505,17 +472,6 @@ const Viewer = styled.section`
     background: rgba(9, 7, 16, 0.6);
 `;
 
-const Rows = styled.div`
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-    /* The view is pinned to the bottom by script; the browser's own anchoring would fight it. */
-    overflow-anchor: none;
-    padding: 6px 0 12px;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-`;
-
 const Row = styled.div<{ $level: string }>`
     display: grid;
     grid-template-columns: 62px 34px minmax(0, 1fr);
@@ -523,8 +479,6 @@ const Row = styled.div<{ $level: string }>`
     padding: 0 14px;
     border-left: 2px solid ${({$level}) => levelColor($level)};
     line-height: 1.7;
-    content-visibility: auto;
-    contain-intrinsic-size: auto 20px;
 
     &:hover {
         background: rgba(167, 139, 250, 0.06);

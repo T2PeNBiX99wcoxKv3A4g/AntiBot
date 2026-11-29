@@ -76,6 +76,23 @@ export async function getLogSnapshot(): Promise<LogSnapshot> {
     }
 }
 
+/** Reads only whether the log is there and running, for a viewer that is not on screen. */
+export async function getLogStatus(): Promise<LogStatus> {
+    if (!Native.available) return {...emptyStatus};
+
+    try {
+        // One line is enough: the block carries the status in its meta, and this keeps a hidden
+        // viewer from fetching thousands of lines it would never draw.
+        const page = await fetchLog(newest, 1);
+        knownStatus = {exists: page.exists, running: page.running};
+
+        return knownStatus;
+    } catch (error) {
+        log.debug("could not read the log status", {error: String(error)});
+        return knownStatus;
+    }
+}
+
 /** Subscribes to the ping that says new lines exist. Returns an unsubscribe function. */
 export function onLogLines(handler: (batch: LogBatch) => void): () => void {
     return Native.on((message) => {
