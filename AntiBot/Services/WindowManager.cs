@@ -279,7 +279,7 @@ internal partial class WindowManager
     private void RunOnMainWindow(Action action) => _mainWindow?.Invoke(action);
 
     /// <summary>Pushes an event to the interface; the shared gate queues it until the page is ready.</summary>
-    public void NotifyMainWindow(string type, object? data) => WebViewEvents.Notify(type, data);
+    public void NotifyMainWindow(string type, object? data = null) => WebViewEvents.Notify(type, data);
 
     /// <summary>
     ///     Pushes an event from a background thread without making it wait for the web view: the

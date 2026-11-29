@@ -1739,7 +1739,7 @@ internal partial class AuthService
     private void Notify()
     {
         Changed?.Invoke();
-        WindowManager.Instance.NotifyMainWindow("auth.changed", Snapshot());
+        WindowManager.Instance.NotifyMainWindow("auth.changed");
     }
 
     private AuthPayload Snapshot()

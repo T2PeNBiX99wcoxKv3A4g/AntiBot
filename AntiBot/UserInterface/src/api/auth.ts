@@ -170,6 +170,12 @@ export async function pollDevice(deviceCode: string): Promise<DevicePoll> {
 
 export function onAuthChanged(handler: (snapshot: AuthSnapshot) => void): () => void {
     return Native.on((message) => {
-        if (message.type === "auth.changed") handler(message.data as AuthSnapshot);
+        if (message.type !== "auth.changed") return;
+
+        // The event is only a ping: the snapshot carries account and avatar data, so it is read on
+        // demand instead of being pushed into every page that happens to be open.
+        void getAuth().then(handler, () => {
+            // The host did not answer; the snapshot on screen stays as it was.
+        });
     });
 }
