@@ -1,5 +1,81 @@
 # Changelog
 
+## [1.0.0](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v0.20.2..v1.0.0) - 2026-11-29
+
+### ⛰️  Features
+
+- *(batch)* Add blocked users to the bot list - ([839ed85](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/839ed853c7880b1d7ef2a05174619e357bb81590))
+- *(bots)* Add a debug-only test bot button - ([13adba5](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/13adba5ed11f5e1a1589f7911be61787dc44a74e))
+- *(bots)* Add a deduplicated bot list - ([bf982f5](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/bf982f5b88f758ccc4289881088532bd26c363b5))
+- *(community)* Submit through an attached JSON file - ([c7ba7bb](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/c7ba7bba128d78ba98131b3ad4861338c73637e2))
+- *(community)* Download the shared list and act on it - ([a6fdd09](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/a6fdd090866c41fcbe8de5c7b7681255b4c0c224))
+- *(community)* Add the shared bot list page - ([630811d](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/630811df039e835c0894232b64ff8b5c59e783b3))
+- *(debug)* Add the test bot button to the debug page - ([7b40c40](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/7b40c403499feec10a83c824145051c61886f9dd))
+- *(ui)* Show the notice again when its date changes - ([c1f987f](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/c1f987f5ddf07bf9505035802c0e94c95cd37ee1))
+- *(ui)* Open with a notice that has to be read to the end - ([2b78c87](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/2b78c87fda216b928a41b3335567ba8583fc7b72))
+- *(ui)* Make the home page a grid of page cards - ([de5c2cc](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/de5c2ccfeddfb9c97fc298d78ebf040a21600911))
+- *(ui)* Open on a home page, with the log at the end of the sidebar - ([6d07ee7](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/6d07ee70cb84f187e3138a46bf0a79984b6fc73b))
+- *(window)* Warm the browser environment before the window exists - ([b90ee26](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/b90ee26d0144a13cb693f164a517413cf17fc142))
+- [**breaking**] Drop the shared community bot list - ([3e4d1f3](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/3e4d1f367c6a1439d15fe77de4dfb3512588d7e0))
+- Serve the interface from antibot:// - ([8d1cd82](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/8d1cd82e859940e4e317c8f515cea8c349d65d1f))
+
+### 🐛 Bug Fixes
+
+- *(build)* Keep the generated i18n file a module - ([c5d726a](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/c5d726a945296039dff920185bd8f8df6947f0f8))
+- *(community)* Accept the versioned closing marker - ([53d99ce](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/53d99ce37dd214e279fa32d19c2da66258abc4ba))
+- *(linux)* Do not hide the window into a tray Wayland cannot show - ([d5f1258](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/d5f125881652a4b1d2a5256825f12f3d52619e28))
+- *(logs)* Coalesce live log pulls - ([8e88beb](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/8e88beb982f12b8d1582c6220ab8b23f44d4762c))
+- *(tray)* Keep the icon on Wayland, now that the native layer shows one there - ([b3a6bc3](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/b3a6bc3f7e5c7c2ade6466f8029a1ca435b0b7c1))
+
+### 🚜 Refactor
+
+- *(transport)* Answer the page on antibot:// instead of a local server - ([9fa81c8](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/9fa81c8e5569f0efed1dd98d270ba70840528e2e))
+- *(window)* Keep the UI-thread helper to the window manager - ([ecdd697](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/ecdd69795f62e39dfbd5fca16bd485457a94d233))
+- Modernize formatting across app code - ([adae2ca](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/adae2cae836dbd4f54c0caf19655f9417c25492a))
+
+### ⚡ Performance
+
+- *(auth)* Announce a session change without the session in it - ([1f844d1](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/1f844d1b2caf2085bc6b8e28461670444209ca28))
+- *(log)* Render only the rows that are on screen - ([64d713b](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/64d713b8621d50eaac781f8671e482c18af6ba33))
+- *(startup)* Keep the TPM and Hello probe off the startup path - ([74f4c5a](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/74f4c5a071e4f9abba33c55500ac339f7a58bd69))
+- *(window)* Drop the page of a window that stays hidden - ([c416c4b](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/c416c4b34c67ae89ebf9d3645958919308e4b56e))
+
+### ⚙️ Miscellaneous Tasks
+
+- *(community)* Update the issue workflow actions - ([2462d35](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/2462d3580c1a82d865d30b3067717f66c40a16ad))
+- *(community)* Review shared list submissions in issues - ([6f6bf42](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/6f6bf4248e94c7a9339862e85bb3117c0b1759df))
+- *(libs)* Update Photino and the shared library to 0.51.0 - ([76fc5c4](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/76fc5c40a95465616ad52b3a486339006c5b7853))
+- *(libs)* Update the shared library and bridge to 0.50.1 - ([2ea636b](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/2ea636bdd0c9b5b225cf82fe3221bf097576459e))
+- *(libs)* Update the shared library and bridge to 0.49.0 - ([a736a53](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/a736a53219652fae1294f491c4955a5023e5a890))
+- *(libs)* Update the shared library and bridge to 0.48.0 - ([e48bb1e](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/e48bb1eb79cccbd54e2436100d1f7775748d5c93))
+- *(libs)* Update the shared library and bridge to 0.47.0 - ([56b5635](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/56b563541575a5897205b3e4d2e9571eddb85b36))
+- *(site)* Drop the mdast-util-gfm-autolink-literal override - ([77132d8](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/77132d801a9d62a1708d9d2ea3040125761610d2))
+- Update PhotinoNetUtils bridge to version 0.52.0 - ([c38be24](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/c38be24696c63174b3ee37c7e1bf8e9a1a426747))
+- Update Photino.Native to the scheme header fix - ([c7fbb82](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/c7fbb826352fca6b8a8b2dc0ded8ab00bc2f3546))
+- Update PhotinoNETUtils to 0.50.0 - ([7c26c98](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/7c26c98ed5abbedefa33497b86999a6dd601ad54))
+- Update Photino binaries to the profile and prewarm build - ([7483a31](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/7483a313b7ce914e16c803dfa0bfd832cfccaf61))
+- Update the Photino and shared libraries - ([8b70b47](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/8b70b4787f80287158f2df361c1ffedbe63a83ad))
+- Update the Photino native library - ([d0c1f4e](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/d0c1f4ec91c5ee510f4ae6343c524b897ba98b92))
+- Update Photino native and managed libraries - ([7b2636b](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/7b2636bd117934b7840612f9affaa5408ba0b947))
+- Build and deploy the site through the shared Pages workflow - ([69b02de](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/69b02deda74b011b10f8d31cfddff850b9c7b31c))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([d6ac01a](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/d6ac01ac14b78909b7494bcad9f2937a1f99cbe0))
+
+### Build
+
+- *(libs)* Refresh PhotinoNETUtils for readable event payloads - ([2d076f0](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/2d076f0865c86b500d47d99a872cec9d6f4b9cf4))
+- *(publish)* Put Photino.Native inside the executable - ([83a5dda](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/83a5dda50ddae10f1cb1638fb7018bcc3e8e5c83))
+- *(publish)* Trim to full - ([a4aa53e](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/a4aa53ec425337cdd387fa18b02deb57b657177b))
+- *(publish)* Stop shipping a reference's 13 MB IntelliSense XML - ([9466fd7](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/9466fd7cc374143e22ffa26d7431a12428edd189))
+
+### Data
+
+- *(community)* Withdraw issue #3 - ([3d8ac2a](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/3d8ac2a3b38e830a421f678135947b06cff9b52a))
+- *(community)* Merge issue #3 - ([c4a4568](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/c4a4568767dd9b3337f1bd6aa78eb45d8b5b1003))
+
+
 ## [0.20.2](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v0.20.1..v0.20.2) - 2026-11-24
 
 ### ⚙️ Miscellaneous Tasks
