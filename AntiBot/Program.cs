@@ -76,6 +76,10 @@ internal static class Program
             var manager = WindowManager.Instance;
             manager.AppUrl = appUrl;
 
+            // The browser starts here, before the database and the session, so its own startup runs
+            // while they do rather than after them.
+            manager.Prewarm();
+
             // Touching each singleton constructs it; the generator registers it and subscribes its
             // native message handlers when the instance is created.
             using var appInfo = new AppInfoService(new(

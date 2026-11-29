@@ -41,6 +41,34 @@ internal partial class WindowManager
     /// <summary>Address the window loads the interface from, set before the window is created.</summary>
     public string AppUrl { get; set; } = "";
 
+    /// <summary>
+    ///     The web view's profile folder. Decided by <see cref="Prewarm" /> so the warmed environment and
+    ///     the window share it, and prepared on demand when that was never called.
+    /// </summary>
+    public string WebViewData { get; private set; } = "";
+
+    /// <summary>
+    ///     Starts the browser environment before the window exists, so its startup runs while the rest of
+    ///     the application initializes instead of queueing behind it.
+    /// </summary>
+    /// <remarks>
+    ///     The profile and the scheme list must match the window that follows: WebView2 cannot add a
+    ///     scheme to an environment that already exists, and a different profile starts a second one.
+    ///     <see cref="AppScheme" /> is the only scheme the app registers, so it is the whole list.
+    /// </remarks>
+    public void Prewarm()
+    {
+        WebViewData = WebViewCache.Prepare(Constants.DataDirectory, AppIdentity.BuildToken);
+
+        var warmed = PhotinoWindow.Prewarm(new PhotinoPrewarmOptions
+        {
+            TemporaryFilesPath = WebViewData,
+            CustomSchemes = [AppScheme]
+        });
+
+        Log.Information("Browser prewarm: {State}", warmed ? "started" : "not available");
+    }
+
     /// <summary>The scheme the page is served from, for example <c>antibot</c>.</summary>
     public const string AppScheme = "antibot";
 
@@ -83,7 +111,8 @@ internal partial class WindowManager
 
     public void CreateMainWindow()
     {
-        var webViewData = WebViewCache.Prepare(Constants.DataDirectory, AppIdentity.BuildToken);
+        if (WebViewData.Length == 0)
+            WebViewData = WebViewCache.Prepare(Constants.DataDirectory, AppIdentity.BuildToken);
 
         var window = new PhotinoWindow()
             // The native layer prints every property setter and message it handles. That is useful
@@ -92,7 +121,7 @@ internal partial class WindowManager
             .SetTitle(Constants.WindowTitle)
             // The id Windows attributes a toast to; the Start Menu shortcut carries it too.
             .SetNotificationRegistrationId(Constants.Name)
-            .SetTemporaryFilesPath(webViewData)
+            .SetTemporaryFilesPath(WebViewData)
             .SetUseOsDefaultSize(false)
             .SetSize(new(1280, 800))
             .SetMinSize(900, 560)
