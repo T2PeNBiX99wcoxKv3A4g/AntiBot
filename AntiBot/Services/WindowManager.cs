@@ -18,6 +18,12 @@ internal partial class WindowManager
     private bool _allowClose;
     private bool _hideWhenRendered;
 
+    /// <summary>
+    ///     Set when the window has to be shown as soon as it really exists, because it was meant to
+    ///     start in a tray this desktop does not have.
+    /// </summary>
+    private bool _showOnCreate;
+
     /// <summary>Types whose push is already on its way to the web view, plus the ones asked for since.</summary>
     private readonly HashSet<string> _notifying = [];
     private readonly HashSet<string> _notifyAgain = [];
@@ -149,6 +155,14 @@ internal partial class WindowManager
                 _ = Task.Delay(TimeSpan.FromSeconds(10)).ContinueWith(_ => HideWhenRendered());
             }
 
+            // The window was created for a tray this desktop does not have, so it is shown here instead:
+            // the handle exists now, which is what the earlier request could not wait for.
+            if (_showOnCreate)
+            {
+                _showOnCreate = false;
+                Show(window);
+            }
+
             MainWindowCreated?.Invoke();
         });
 
@@ -179,6 +193,25 @@ internal partial class WindowManager
     {
         Log.Information("Hiding the main window");
         RunOnMainWindow(() => Hide(_mainWindow!));
+    }
+
+    /// <summary>
+    ///     Shows the window that was due to start in the tray, on a desktop that has no tray to start
+    ///     in. It is un-minimised through Photino rather than restored by handle, because the native
+    ///     handle is not published until the message loop runs, and the pending hide is cancelled.
+    /// </summary>
+    /// <summary>
+    ///     Shows the window that was due to start in the tray, on a desktop that has no tray to start
+    ///     in. The window is already created but not yet shown, so the created handler shows it: the
+    ///     native handle is only published once the message loop runs.
+    /// </summary>
+    public void ShowWithNoTray()
+    {
+        // The created handler runs once the message loop starts and reads this, so the window must not
+        // ask to start hidden a second time.
+        ShowMainWindowOnStartup = true;
+        _hideWhenRendered = false;
+        _showOnCreate = true;
     }
 
     /// <summary>Runs an action on the UI thread, once the message loop is running.</summary>

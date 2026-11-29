@@ -147,6 +147,14 @@ internal static class Program
             manager.CloseToTray = StartTray(manager.IconPath);
             Log.Information("Tray icon: {State}", manager.CloseToTray ? "shown" : "not available");
 
+            // Starting hidden is only safe with a tray to come back from; when the platform has none,
+            // the window is what the user gets instead of nothing at all.
+            if (!manager.CloseToTray && !manager.ShowMainWindowOnStartup)
+            {
+                Log.Information("Starting hidden was asked for, but there is no tray; showing the window");
+                manager.ShowWithNoTray();
+            }
+
             VrchatLogService.Instance.Start();
 
             using var termination = TerminationSignals.Handle(manager.Exit);
@@ -173,11 +181,20 @@ internal static class Program
     /// </summary>
     /// <remarks>
     ///     The native icon reports through the window's message queue, so it is created after the
-    ///     window is. A primary click shows the window; the menu is what the other button opens.
+    ///     window is. A primary click shows the window; the menu is what the other button opens. GTK's
+    ///     status icon only exists on X11, so a Wayland session has no tray at all and asking for one
+    ///     would hide the window where nothing can bring it back.
     /// </remarks>
     private static bool StartTray(string? iconPath)
     {
         var manager = WindowManager.Instance;
+
+        if (OperatingSystem.IsLinux() && LinuxDiagnostics.IsWayland)
+        {
+            // GTK's status icon only exists on X11, so a Wayland session has no tray to hide into.
+            Log.Information("No tray icon: GTK's status icon needs an X11 display");
+            return false;
+        }
 
         return PhotinoTray.Show(
             Constants.WindowTitle,
