@@ -46,6 +46,9 @@ internal partial class InstanceService
         _ = RunApiLoopAsync(_stop.Token);
     }
 
+    /// <summary>The list as the data plane serves it. The window reads it from there, not from a push.</summary>
+    internal InstanceSnapshot DataSnapshot => Snapshot();
+
     private Task<NativeResponse?> HandleMessageAsync(NativeContext context) =>
         context.Request.Type switch
         {
@@ -548,10 +551,8 @@ internal partial class InstanceService
         // The fabricated list is for the screen only: handing it to the threat rules would make them
         // try to block players that do not exist.
         lock (_gate)
-        {
             if (_fake is not null)
                 return;
-        }
 #endif
 
         Published?.Invoke(snapshot);
@@ -559,9 +560,6 @@ internal partial class InstanceService
 
     /// <summary>Raised with every pushed snapshot, so the threat rules can look at the players.</summary>
     public event Action<InstanceSnapshot>? Published;
-
-    /// <summary>The list as the data plane serves it. The window reads it from there, not from a push.</summary>
-    internal InstanceSnapshot DataSnapshot => Snapshot();
 
     /// <summary>
     ///     Raised for a join or a leave that is happening now, even when the user is not in the list

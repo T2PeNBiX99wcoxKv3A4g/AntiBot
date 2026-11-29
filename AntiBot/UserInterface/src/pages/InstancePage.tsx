@@ -439,7 +439,7 @@ function platformTitle(platform: string | undefined,
 }
 
 export function platformLabel(platform: string | undefined,
-                       t: Translate): string {
+                              t: Translate): string {
     switch (platform) {
         case "standalonewindows":
             return t("pc_vr");

@@ -1,7 +1,7 @@
 import styled, {css, keyframes} from "styled-components";
 import {useTranslation} from "@photino-net-utils/bridge";
 import type {LogStatus} from "../api/logs";
-import {pageMeta, pageOrder, type Page} from "../pages";
+import {type Page, pageMeta, pageOrder} from "../pages";
 
 interface SidebarProps {
     page: Page;

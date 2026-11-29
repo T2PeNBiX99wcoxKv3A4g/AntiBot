@@ -1,4 +1,10 @@
-import {loadSettings, Native, resetSettings as reset, saveSettings as save, type ThemeMode} from "@photino-net-utils/bridge";
+import {
+    loadSettings,
+    Native,
+    resetSettings as reset,
+    saveSettings as save,
+    type ThemeMode
+} from "@photino-net-utils/bridge";
 import type {InstanceUser} from "./instance";
 import type {AppSettingsGenerated} from "./settings.generated";
 

@@ -59,7 +59,7 @@ internal static class DataPlane
     ///     prefix removed, and a null answer means the route does not exist.
     /// </summary>
     public static async Task<PhotinoResourceResponse?> AnswerAsync(string method, string route, string query,
-                                                                   ReadOnlyMemory<byte> body)
+        ReadOnlyMemory<byte> body)
     {
         var path = route.Trim('/');
         var slash = path.IndexOf('/');
@@ -109,7 +109,7 @@ internal static class DataPlane
         if (file is not { Length: > 0 } || !File.Exists(file))
             return AppSchemeServer.Error(404, "Not Found");
 
-        return new PhotinoResourceResponse
+        return new()
         {
             Headers = $"Content-Type: {MimeOf(file)}\r\nCache-Control: no-cache",
             FilePath = file
@@ -165,10 +165,20 @@ internal static class DataPlane
 
         foreach (var request in requests)
         {
-            var text = new List<string> { request.Id, request.UserId, request.CreatedAt };
+            var text = new List<string>
+            {
+                request.Id,
+                request.UserId,
+                request.CreatedAt
+            };
             text.AddRange(Text(request.User));
 
-            var numbers = new List<double> { request.Active ? 1 : 0, request.Rejected ? 1 : 0, request.FirstSeen };
+            var numbers = new List<double>
+            {
+                request.Active ? 1 : 0,
+                request.Rejected ? 1 : 0,
+                request.FirstSeen
+            };
             numbers.AddRange(Numbers(request.User));
 
             block.Row([.. text], [.. numbers]);
@@ -198,10 +208,10 @@ internal static class DataPlane
 
         foreach (var bot in bots)
             block.Row(
-            [
-                bot.UserId, bot.DisplayName, bot.Trust ?? "", bot.Platform ?? "", bot.DateJoined ?? "",
-                bot.AvatarUrl ?? "", Reasons(bot.Reasons)
-            ],
+                [
+                    bot.UserId, bot.DisplayName, bot.Trust ?? "", bot.Platform ?? "", bot.DateJoined ?? "",
+                    bot.AvatarUrl ?? "", Reasons(bot.Reasons)
+                ],
                 bot.Threat, bot.FirstSeen, bot.LastSeen, bot.Sightings);
 
         return block;
@@ -339,12 +349,12 @@ internal static class DataPlane
             : "";
 
     private static double Flags(InstanceUser user) =>
-        (double)((user.Local ? LocalFlag : 0) |
-                 (user.IsFriend ? FriendFlag : 0) |
-                 (user.IsRobot ? RobotFlag : 0) |
-                 (user.Whitelisted ? WhitelistFlag : 0) |
-                 (user.ProfileLoaded ? ProfileLoadedFlag : 0) |
-                 (user.AvatarLoaded ? AvatarLoadedFlag : 0));
+        (user.Local ? LocalFlag : 0) |
+        (user.IsFriend ? FriendFlag : 0) |
+        (user.IsRobot ? RobotFlag : 0) |
+        (user.Whitelisted ? WhitelistFlag : 0) |
+        (user.ProfileLoaded ? ProfileLoadedFlag : 0) |
+        (user.AvatarLoaded ? AvatarLoadedFlag : 0);
 
     /// <summary>One integer from the query string, without allocating a whole collection for it.</summary>
     private static long ReadNumber(string query, string name, long fallback)

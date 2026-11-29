@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -131,7 +130,6 @@ internal static class AccountStore
 
     public static void Delete(string dir)
     {
-
         var folder = PathOf(dir);
         if (!Directory.Exists(folder))
             return;

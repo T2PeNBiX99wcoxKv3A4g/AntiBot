@@ -1,9 +1,9 @@
+using System.Globalization;
 using AntiBot.Messaging;
 using AntiBot.Models;
+using Photino.NET;
 using PhotinoNetUtils.Localization;
 using PhotinoNetUtils.Messaging;
-using Photino.NET;
-using System.Globalization;
 
 namespace AntiBot.Services;
 
@@ -18,6 +18,9 @@ internal partial class OperationService
     private string _pushed = "";
 
     private OperationService() => NativeBridge.MessageReceived += HandleMessageAsync;
+
+    /// <summary>The history as the data plane serves it. The window fetches it instead of a push carrying it.</summary>
+    internal OperationEntry[] DataEntries => Snapshot();
 
     private async Task<NativeResponse?> HandleMessageAsync(NativeContext context)
     {
@@ -92,7 +95,7 @@ internal partial class OperationService
         var image = await PlayerImages.GetAsync(avatarUrl ?? AvatarOf(userId));
 
         PhotinoNotifications.NotifyKeyed(userId, Localization.Get(KindKey(kind)), displayName,
-            new PhotinoNotificationOptions
+            new()
             {
                 Action = "operations",
                 ImagePath = image,
@@ -132,9 +135,6 @@ internal partial class OperationService
         return (true, $"{Localization.Get(KindKey(kind!))} · {entry.DisplayName}");
     }
 
-    /// <summary>The history as the data plane serves it. The window fetches it instead of a push carrying it.</summary>
-    internal OperationEntry[] DataEntries => Snapshot();
-
     /// <summary>Entries with an avatar from the profile cache, so rows recorded earlier get one too.</summary>
     private OperationEntry[] Snapshot()
     {
@@ -146,7 +146,10 @@ internal partial class OperationService
 
         return
         [
-            .. entries.Select(entry => entry with { Detail = LocalizeDetail(entry.Detail) })
+            .. entries.Select(entry => entry with
+                {
+                    Detail = LocalizeDetail(entry.Detail)
+                })
                 .Select(entry => entry.AvatarUrl is { Length: > 0 }
                     ? entry
                     : entry with

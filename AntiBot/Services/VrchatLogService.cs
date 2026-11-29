@@ -38,11 +38,11 @@ internal partial class VrchatLogService
 
     private string? _file;
 
-    /// <summary>The file and byte offset last read, kept after closing so it is never read twice.</summary>
-    private string? _lastFile;
-
     /// <summary>Bumped whenever the buffer is thrown away, so the viewer knows to drop what it has.</summary>
     private long _generation;
+
+    /// <summary>The file and byte offset last read, kept after closing so it is never read twice.</summary>
+    private string? _lastFile;
 
     private long _lastId;
     private long _lastPosition;

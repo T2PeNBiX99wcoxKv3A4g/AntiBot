@@ -100,7 +100,7 @@ namespace AntiBot.Messaging;
 [JsonSerializable(typeof(BatchFinishedPayload))]
 [JsonSerializable(typeof(BatchStatePayload))]
 #if DEBUG
-[JsonSerializable(typeof(AntiBot.Services.FakeDataPayload))]
+[JsonSerializable(typeof(FakeDataPayload))]
 #endif
-[JsonSerializable(typeof(AntiBot.Services.DataBasePayload))]
+[JsonSerializable(typeof(DataBasePayload))]
 internal sealed partial class AppJsonContext : JsonSerializerContext;

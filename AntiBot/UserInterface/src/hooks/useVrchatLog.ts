@@ -1,5 +1,13 @@
 import {useEffect, useRef, useState} from "react";
-import {emptyStatus, getLogSnapshot, getLogStatus, type LogBatch, type LogLine, type LogStatus, onLogLines,} from "../api/logs";
+import {
+    emptyStatus,
+    getLogSnapshot,
+    getLogStatus,
+    type LogBatch,
+    type LogLine,
+    type LogStatus,
+    onLogLines,
+} from "../api/logs";
 
 /** How many lines the page keeps. Older ones are dropped; the log itself is untouched. */
 const MAX_LINES = 3000;

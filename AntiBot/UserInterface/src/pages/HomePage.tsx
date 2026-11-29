@@ -3,7 +3,7 @@ import styled from "styled-components";
 import {useTranslation} from "@photino-net-utils/bridge";
 import {getSettings, setHomeHiddenPages} from "../api/settings";
 import {CheckIcon, PencilIcon} from "../components/Icons";
-import {pageMeta, pageOrder, type Page} from "../pages";
+import {type Page, pageMeta, pageOrder} from "../pages";
 
 interface HomePageProps {
     /** Only a debug build has a card for the debug page. */

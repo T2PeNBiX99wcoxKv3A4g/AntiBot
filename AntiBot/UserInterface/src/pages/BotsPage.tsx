@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import styled from "styled-components";
 import {type Translate, useLocale, useTranslation} from "@photino-net-utils/bridge";
-import {type BotEntry, addTestBot, exportBots, getBots, onBotsChanged, removeBot} from "../api/bots";
+import {addTestBot, type BotEntry, exportBots, getBots, onBotsChanged, removeBot} from "../api/bots";
 import type {InstanceUser, ThreatReason} from "../api/instance";
 import {TrashIcon} from "../components/Icons";
 import {platformLabel, PlayerDialog} from "./InstancePage";
@@ -369,8 +369,8 @@ const Notice = styled.div<{ $ok: boolean }>`
 const ListHeader = styled.div<{ $editing: boolean }>`
     display: grid;
     grid-template-columns: ${({$editing}) => $editing
-        ? "32px minmax(0, 1.4fr) 56px 92px 96px 138px 64px 92px"
-        : "32px minmax(0, 1.4fr) 56px 92px 96px 138px 64px"};
+            ? "32px minmax(0, 1.4fr) 56px 92px 96px 138px 64px 92px"
+            : "32px minmax(0, 1.4fr) 56px 92px 96px 138px 64px"};
     gap: 10px;
     align-items: center;
     padding: 7px 16px;
@@ -388,8 +388,8 @@ const List = styled.div`
 const Item = styled.div<{ $editing: boolean }>`
     display: grid;
     grid-template-columns: ${({$editing}) => $editing
-        ? "32px minmax(0, 1.4fr) 56px 92px 96px 138px 64px 92px"
-        : "32px minmax(0, 1.4fr) 56px 92px 96px 138px 64px"};
+            ? "32px minmax(0, 1.4fr) 56px 92px 96px 138px 64px 92px"
+            : "32px minmax(0, 1.4fr) 56px 92px 96px 138px 64px"};
     gap: 10px;
     align-items: center;
     padding: 8px 16px;

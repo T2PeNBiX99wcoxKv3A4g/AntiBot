@@ -3,7 +3,15 @@ import styled from "styled-components";
 import type {LocalizationKey, ThemeMode} from "@photino-net-utils/bridge";
 import {loadStrings, Markdown, type Translate, useTranslation} from "@photino-net-utils/bridge";
 import {desktopAvailable, openLogFolder} from "../api/logs";
-import {type AppSettings, getSettings, getWhitelistPeople, normalizeTheme, resetSettings, saveSettings, type SettingsView} from "../api/settings";
+import {
+    type AppSettings,
+    getSettings,
+    getWhitelistPeople,
+    normalizeTheme,
+    resetSettings,
+    saveSettings,
+    type SettingsView
+} from "../api/settings";
 import {type OscStatus, oscStatus, testOsc} from "../api/osc";
 import type {InstanceUser} from "../api/instance";
 import {

@@ -49,7 +49,7 @@ internal partial class BatchService
     public async Task<BatchPreviewPayload> ParseDataAsync(string text, CancellationToken cancellationToken)
     {
         if (!AuthService.Instance.IsReady)
-            return new BatchPreviewPayload([], [], Localization.Get("batch.error.signed_out"));
+            return new([], [], Localization.Get("batch.error.signed_out"));
 
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var ids = new List<string>();
@@ -70,7 +70,7 @@ internal partial class BatchService
         }
 
         if (ids.Count == 0)
-            return new BatchPreviewPayload([], [.. invalid], Localization.Get("batch.error.no_users"));
+            return new([], [.. invalid], Localization.Get("batch.error.no_users"));
 
         var users = new List<InstanceUser>(ids.Count);
 
@@ -93,7 +93,7 @@ internal partial class BatchService
                 await Task.Delay(ProfileGap, cancellationToken);
         }
 
-        return new BatchPreviewPayload([.. users], [.. invalid]);
+        return new([.. users], [.. invalid]);
     }
 
     private Task<NativeResponse?> RunAsync(NativeContext context)
@@ -168,7 +168,6 @@ internal partial class BatchService
         var added = 0;
 
         foreach (var id in ids)
-        {
             try
             {
                 var user = await DescribeAsync(id, CancellationToken.None);
@@ -182,7 +181,6 @@ internal partial class BatchService
             {
                 Log.Warning(ex, "Could not add {UserId} to the bot list", id);
             }
-        }
 
         return context.Reply("batch.addBots.result", new BatchAddBotsPayload(added));
     }

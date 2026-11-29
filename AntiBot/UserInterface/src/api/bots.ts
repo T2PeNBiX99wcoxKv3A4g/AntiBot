@@ -1,6 +1,6 @@
 import {Native} from "@photino-net-utils/bridge";
 import {readBlock} from "./data";
-import {toReasons, type ThreatReason} from "./instance";
+import {type ThreatReason, toReasons} from "./instance";
 
 /** One account AntiBot called a bot; a user id appears only once. */
 export interface BotEntry {

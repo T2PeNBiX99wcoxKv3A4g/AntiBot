@@ -15,25 +15,35 @@ namespace AntiBot.Services;
 [Singleton]
 internal partial class WindowManager
 {
-    private bool _allowClose;
-    private bool _hideWhenRendered;
+    /// <summary>The scheme the page is served from, for example <c>antibot</c>.</summary>
+    public const string AppScheme = "antibot";
 
     /// <summary>
-    ///     Set when the window has to be shown as soon as it really exists, because it was meant to
-    ///     start in a tray this desktop does not have.
+    ///     How long the window stays out of sight before its page is dropped. A window opened again
+    ///     inside that time is exactly as fast as before, which is why it is not immediate.
     /// </summary>
-    private bool _showOnCreate;
+    private static readonly TimeSpan SuspendDelay = TimeSpan.FromMinutes(5);
+
+    private readonly HashSet<string> _notifyAgain = [];
+    private readonly Lock _notifyGate = new();
 
     /// <summary>Types whose push is already on its way to the web view, plus the ones asked for since.</summary>
     private readonly HashSet<string> _notifying = [];
-    private readonly HashSet<string> _notifyAgain = [];
-    private readonly Lock _notifyGate = new();
+
+    private bool _allowClose;
+    private bool _hideWhenRendered;
 
     private PhotinoWindow? _mainWindow;
     private PageSuspension? _pageSuspension;
 
     /// <summary>Whether the interface has reported ready at least once, so a later one is a resume.</summary>
     private bool _readyOnce;
+
+    /// <summary>
+    ///     Set when the window has to be shown as soon as it really exists, because it was meant to
+    ///     start in a tray this desktop does not have.
+    /// </summary>
+    private bool _showOnCreate;
 
     private WebViewRecovery? _webViewRecovery;
 
@@ -53,57 +63,10 @@ internal partial class WindowManager
     public string WebViewData { get; private set; } = "";
 
     /// <summary>
-    ///     Starts the browser environment before the window exists, so its startup runs while the rest of
-    ///     the application initializes instead of queueing behind it.
-    /// </summary>
-    /// <remarks>
-    ///     The profile and the scheme list must match the window that follows: WebView2 cannot add a
-    ///     scheme to an environment that already exists, and a different profile starts a second one.
-    ///     <see cref="AppScheme" /> is the only scheme the app registers, so it is the whole list.
-    /// </remarks>
-    public void Prewarm()
-    {
-        WebViewData = WebViewCache.Prepare(Constants.DataDirectory, AppIdentity.BuildToken);
-
-        var warmed = PhotinoWindow.Prewarm(new PhotinoPrewarmOptions
-        {
-            TemporaryFilesPath = WebViewData,
-            CustomSchemes = [AppScheme]
-        });
-
-        Log.Information("Browser prewarm: {State}", warmed ? "started" : "not available");
-    }
-
-    /// <summary>The scheme the page is served from, for example <c>antibot</c>.</summary>
-    public const string AppScheme = "antibot";
-
-    /// <summary>
-    ///     How long the window stays out of sight before its page is dropped. A window opened again
-    ///     inside that time is exactly as fast as before, which is why it is not immediate.
-    /// </summary>
-    private static readonly TimeSpan SuspendDelay = TimeSpan.FromMinutes(5);
-
-    /// <summary>
     ///     Serves the interface and the page's calls over <see cref="AppScheme" />. Set before the
     ///     window is created; a debug build leaves it null and loads the interface from Vite.
     /// </summary>
     public AppSchemeServer? Scheme { get; set; }
-
-    /// <summary>Answers the page's requests; every window that loads the scheme needs this.</summary>
-    private PhotinoResourceResponse? HandleResource(object sender, ulong requestId, string method, string url,
-                                                    string headers, ReadOnlyMemory<byte> body)
-    {
-        // A null answer means "reply later", so it must not be turned into a 404 here.
-        if (Scheme is { } scheme)
-            return scheme.Handle(sender, requestId, method, url, headers, body);
-
-        return new PhotinoResourceResponse
-        {
-            StatusCode = 404,
-            Headers = "Content-Type: text/plain",
-            Body = new MemoryStream("Not found"u8.ToArray())
-        };
-    }
 
     /// <summary>Whether the window is shown at startup instead of hiding to the tray.</summary>
     public bool ShowMainWindowOnStartup { get; set; } = true;
@@ -116,6 +79,44 @@ internal partial class WindowManager
     ///     created, so a missing tray can never leave the window hidden with no way back.
     /// </summary>
     public bool CloseToTray { get; set; }
+
+    /// <summary>
+    ///     Starts the browser environment before the window exists, so its startup runs while the rest of
+    ///     the application initializes instead of queueing behind it.
+    /// </summary>
+    /// <remarks>
+    ///     The profile and the scheme list must match the window that follows: WebView2 cannot add a
+    ///     scheme to an environment that already exists, and a different profile starts a second one.
+    ///     <see cref="AppScheme" /> is the only scheme the app registers, so it is the whole list.
+    /// </remarks>
+    public void Prewarm()
+    {
+        WebViewData = WebViewCache.Prepare(Constants.DataDirectory, AppIdentity.BuildToken);
+
+        var warmed = PhotinoWindow.Prewarm(new()
+        {
+            TemporaryFilesPath = WebViewData,
+            CustomSchemes = [AppScheme]
+        });
+
+        Log.Information("Browser prewarm: {State}", warmed ? "started" : "not available");
+    }
+
+    /// <summary>Answers the page's requests; every window that loads the scheme needs this.</summary>
+    private PhotinoResourceResponse? HandleResource(object sender, ulong requestId, string method, string url,
+        string headers, ReadOnlyMemory<byte> body)
+    {
+        // A null answer means "reply later", so it must not be turned into a 404 here.
+        if (Scheme is { } scheme)
+            return scheme.Handle(sender, requestId, method, url, headers, body);
+
+        return new()
+        {
+            StatusCode = 404,
+            Headers = "Content-Type: text/plain",
+            Body = new MemoryStream("Not found"u8.ToArray())
+        };
+    }
 
     /// <summary>Raised once the window's native handle exists (the message loop is about to start).</summary>
     public event Action? MainWindowCreated;
@@ -230,7 +231,7 @@ internal partial class WindowManager
         // A loaded interface is most of what a tray app keeps in memory. Once the window has been out of
         // sight long enough, the page is frozen (Windows) or dropped (Linux), and brought back before the
         // window reappears.
-        _pageSuspension = new PageSuspension(window, SuspendDelay);
+        _pageSuspension = new(window, SuspendDelay);
         _pageSuspension.Suspended += HoldPushes;
         _pageSuspension.Resumed += AskToReportIn;
     }
@@ -289,13 +290,11 @@ internal partial class WindowManager
     public void NotifyMainWindowSoon(string type, object? data = null)
     {
         lock (_notifyGate)
-        {
             if (!_notifying.Add(type))
             {
                 _notifyAgain.Add(type);
                 return;
             }
-        }
 
         _ = Task.Run(() =>
         {

@@ -2,7 +2,6 @@ using System.Net;
 using System.Reflection;
 using System.Text;
 using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.FileProviders.Embedded;
 using Photino.NET;
 using PhotinoNetUtils.Messaging;
 using Serilog;
@@ -75,7 +74,7 @@ internal sealed class AppSchemeServer
 
     /// <summary>The handler to register with <see cref="PhotinoWindow.RegisterResourceHandler" />.</summary>
     public PhotinoResourceResponse? Handle(object sender, ulong requestId, string method, string url,
-                                           string requestHeaders, ReadOnlyMemory<byte> body)
+        string requestHeaders, ReadOnlyMemory<byte> body)
     {
         try
         {
@@ -116,7 +115,7 @@ internal sealed class AppSchemeServer
             {
                 var reply = await NativeBridge.HandleAndReplyAsync(_window, request);
 
-                Reply(requestId, new PhotinoResourceResponse
+                Reply(requestId, new()
                 {
                     Headers = "Content-Type: application/json; charset=utf-8\r\nCache-Control: no-store",
                     Body = new MemoryStream(Encoding.UTF8.GetBytes(reply ?? "null"))
@@ -135,7 +134,7 @@ internal sealed class AppSchemeServer
 
     /// <summary>One data route, answered in process: no second transport, no forwarded request.</summary>
     private PhotinoResourceResponse? Data(ulong requestId, string method, string route, string query,
-                                          ReadOnlyMemory<byte> body)
+        ReadOnlyMemory<byte> body)
     {
         _ = Task.Run(async () =>
         {
@@ -192,7 +191,7 @@ internal sealed class AppSchemeServer
         // A file on disk is streamed by the native layer; one that only exists inside the assembly has
         // to be read here.
         if (file.PhysicalPath is { Length: > 0 } physical)
-            return new PhotinoResourceResponse
+            return new()
             {
                 Headers = $"{headers}\r\nContent-Length: {file.Length}",
                 FilePath = physical
@@ -204,17 +203,17 @@ internal sealed class AppSchemeServer
             var spool = CreateSpool();
 
             using (var input = file.CreateReadStream())
-            using (var output = new System.IO.FileStream(spool, FileMode.CreateNew, FileAccess.Write, FileShare.Read))
+            using (var output = new FileStream(spool, FileMode.CreateNew, FileAccess.Write, FileShare.Read))
                 input.CopyTo(output);
 
-            return new PhotinoResourceResponse
+            return new()
             {
                 Headers = $"{headers}\r\nContent-Length: {file.Length}",
                 FilePath = spool
             };
         }
 
-        return new PhotinoResourceResponse
+        return new()
         {
             Headers = $"{headers}\r\nContent-Length: {file.Length}",
             Body = file.CreateReadStream()
@@ -247,7 +246,6 @@ internal sealed class AppSchemeServer
         var stale = DateTime.UtcNow - TimeSpan.FromHours(1);
 
         foreach (var file in Directory.EnumerateFiles(directory, "*.bin"))
-        {
             try
             {
                 if (System.IO.File.GetLastWriteTimeUtc(file) < stale)
@@ -257,7 +255,6 @@ internal sealed class AppSchemeServer
             {
                 // Another process is still streaming it.
             }
-        }
 
         return Path.Combine(directory, $"{Guid.NewGuid():N}.bin");
     }

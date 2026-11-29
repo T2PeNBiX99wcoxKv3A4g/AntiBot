@@ -2,7 +2,15 @@ import {useEffect, useState} from "react";
 import styled from "styled-components";
 import {useTranslation} from "@photino-net-utils/bridge";
 import {addTestBot} from "../api/bots";
-import {closeVrchat, type DebugUserResult, enableSafeMode, scoreUser, switchAvatar, toggleFakeInstance, toggleFakeOperations} from "../api/debug";
+import {
+    closeVrchat,
+    type DebugUserResult,
+    enableSafeMode,
+    scoreUser,
+    switchAvatar,
+    toggleFakeInstance,
+    toggleFakeOperations
+} from "../api/debug";
 import {type OscStatus, oscStatus} from "../api/osc";
 
 /** Debug builds only: the actions that are hard to trigger for real. */

@@ -29,11 +29,11 @@ internal partial class BotListService
     private readonly Dictionary<string, BotRecord> _bots = new(StringComparer.OrdinalIgnoreCase);
     private readonly Lock _gate = new();
     private readonly HashSet<string> _seen = new(StringComparer.OrdinalIgnoreCase);
-    private string _instance = "";
 
 #if DEBUG
     private int _debugCounter;
 #endif
+    private string _instance = "";
 
     private BotListService()
     {
@@ -45,16 +45,6 @@ internal partial class BotListService
         InstanceService.Instance.Published += OnSnapshot;
         InstanceService.Instance.Observed += OnObserved;
     }
-
-    private Task<NativeResponse?> HandleMessageAsync(NativeContext context) => context.Request.Type switch
-    {
-        "bots.remove" => RemoveAsync(context),
-        "bots.export" => ExportAsync(context),
-#if DEBUG
-        "debug.bots.add" => Task.FromResult<NativeResponse?>(AddDebugBot(context)),
-#endif
-        _ => Task.FromResult<NativeResponse?>(null)
-    };
 
     /// <summary>The rows the page and the export show, newest sighting first.</summary>
     internal BotEntry[] DataEntries
@@ -72,6 +62,16 @@ internal partial class BotListService
         }
     }
 
+    private Task<NativeResponse?> HandleMessageAsync(NativeContext context) => context.Request.Type switch
+    {
+        "bots.remove" => RemoveAsync(context),
+        "bots.export" => ExportAsync(context),
+#if DEBUG
+        "debug.bots.add" => Task.FromResult<NativeResponse?>(AddDebugBot(context)),
+#endif
+        _ => Task.FromResult<NativeResponse?>(null)
+    };
+
     /// <summary>
     ///     Adds a user explicitly, either after a batch block or from the batch add action. This
     ///     bypasses the threshold: the caller already decided the account belongs on the list.
@@ -88,7 +88,6 @@ internal partial class BotListService
         lock (_gate)
         {
             if (_bots.TryGetValue(user.UserId, out var known))
-            {
                 entry = known.Entry with
                 {
                     DisplayName = user.Name.Length > 0 ? user.Name : known.Entry.DisplayName,
@@ -100,10 +99,8 @@ internal partial class BotListService
                     DateJoined = user.DateJoined ?? known.Entry.DateJoined,
                     LastSeen = now
                 };
-            }
             else
-            {
-                entry = new BotEntry(
+                entry = new(
                     user.UserId,
                     user.Name.Length > 0 ? user.Name : user.UserId,
                     user.Threat,
@@ -115,7 +112,6 @@ internal partial class BotListService
                     now,
                     now,
                     1);
-            }
 
             _bots[user.UserId] = new(entry, false);
         }
@@ -204,7 +200,7 @@ internal partial class BotListService
         var firstInInstance = _seen.Add(user.UserId);
 
         var next = known is null
-            ? new BotEntry(user.UserId, user.Name, user.Threat, user.ThreatReasons ?? [],
+            ? new(user.UserId, user.Name, user.Threat, user.ThreatReasons ?? [],
                 user.IconUrl ?? user.AvatarUrl, user.Trust, user.Platform, user.DateJoined,
                 now, now, 1)
             : known.Entry with
@@ -267,7 +263,7 @@ internal partial class BotListService
             1);
 
         lock (_gate)
-            _bots[entry.UserId] = new BotRecord(entry, false);
+            _bots[entry.UserId] = new(entry, false);
 
         _ = Database.Instance.SaveBotAsync(entry);
         Log.Information("Debug bot {UserId} added", entry.UserId);
@@ -368,13 +364,10 @@ internal partial class BotListService
             "userId,displayName,threat,trust,platform,dateJoined,avatarUrl,reasons,firstSeen,lastSeen,sightings");
 
         foreach (var bot in entries)
-            builder.AppendLine(string.Join(',',
-            [
-                Csv(bot.UserId), Csv(bot.DisplayName), Csv(bot.Threat.ToString(CultureInfo.InvariantCulture)),
-                Csv(bot.Trust), Csv(bot.Platform), Csv(bot.DateJoined), Csv(bot.AvatarUrl),
-                Csv(Reasons(bot.Reasons)), Csv(Iso(bot.FirstSeen)), Csv(Iso(bot.LastSeen)),
-                Csv(bot.Sightings.ToString(CultureInfo.InvariantCulture))
-            ]));
+            builder.AppendLine(string.Join(',', Csv(bot.UserId), Csv(bot.DisplayName),
+                Csv(bot.Threat.ToString(CultureInfo.InvariantCulture)), Csv(bot.Trust), Csv(bot.Platform),
+                Csv(bot.DateJoined), Csv(bot.AvatarUrl), Csv(Reasons(bot.Reasons)), Csv(Iso(bot.FirstSeen)),
+                Csv(Iso(bot.LastSeen)), Csv(bot.Sightings.ToString(CultureInfo.InvariantCulture))));
 
         await File.WriteAllTextAsync(path, builder.ToString(), new UTF8Encoding(true));
     }

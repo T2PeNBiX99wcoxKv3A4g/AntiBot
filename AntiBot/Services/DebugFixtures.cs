@@ -1,7 +1,6 @@
 #if DEBUG
 using System.Globalization;
 using System.Text;
-using AntiBot.Messaging;
 using AntiBot.Models;
 
 namespace AntiBot.Services;
@@ -18,32 +17,32 @@ internal static class DebugFixtures
     private static readonly (string Name, string Trust, string Platform, string Avatar, bool Robot,
         string Status, string? StatusText, string? Pronouns, int JoinedMinutesAgo, int AccountAgeDays,
         string? Bio, bool Local)[] Players =
-    [
-        ("yukiyo", "Trusted User", "standalonewindows", "Robot", true, "active", "のんびりしています", "she/her",
+        [
+            ("yukiyo", "Trusted User", "standalonewindows", "Robot", true, "active", "のんびりしています", "she/her",
             42, 3200, null, true),
-        ("ねむ", "User", "standalonewindows", "Sleepy Cat", false, "join me", null, "any", 12, 300, null, false),
-        ("kirito_9f3a", "Visitor", "standalonewindows", "Robot", true, "active", null, null, 1, 0,
+            ("ねむ", "User", "standalonewindows", "Sleepy Cat", false, "join me", null, "any", 12, 300, null, false),
+            ("kirito_9f3a", "Visitor", "standalonewindows", "Robot", true, "active", null, null, 1, 0,
             "プロフィール見てください", false),
-        ("あおい", "Known User", "standalonewindows", "Aoi", false, "active", "音楽を聴いています", "she/her",
+            ("あおい", "Known User", "standalonewindows", "Aoi", false, "active", "音楽を聴いています", "she/her",
             8, 800, null, false),
-        ("Luna_Night", "User", "android", "Robot", true, "active", null, null, 20, 120, null, false),
-        ("VRChat_User_2841", "Visitor", "standalonewindows", "Robot", true, "active", null, null, 0, 2, null, false),
-        ("しずく", "Trusted User", "standalonewindows", "Shizuku", false, "busy", "配信中", "she/her", 33, 1200, null,
+            ("Luna_Night", "User", "android", "Robot", true, "active", null, null, 20, 120, null, false),
+            ("VRChat_User_2841", "Visitor", "standalonewindows", "Robot", true, "active", null, null, 0, 2, null, false),
+            ("しずく", "Trusted User", "standalonewindows", "Shizuku", false, "busy", "配信中", "she/her", 33, 1200, null,
             false),
-        ("xX_Dark_Xx", "Nuisance", "standalonewindows", "Robot", true, "active", null, null, 2, 0, null, false),
-        ("Haru", "User", "ios", "Robot", true, "active", null, null, 15, 400, null, false),
-        ("みかん", "Known User", "standalonewindows", "Mikan", false, "active", null, "any", 5, 600, null, false),
-        ("abc1234", "Visitor", "standalonewindows", "Robot", true, "active", null, null, 3, 2, null, false),
-        ("Nova", "Trusted User", "standalonewindows", "Nova", false, "active", null, null, 7, 900, null, false),
-        ("りん", "User", "standalonewindows", "Rin", false, "ask me", null, "she/her", 25, 250, null, false),
-        ("Echo_9", "New User", "standalonewindows", "Robot", true, "active", null, null, 4, 1, null, false),
-        ("Sora", "Known User", "android", "Sora", false, "active", null, null, 10, 700, null, false),
-        ("Tomo", "User", "standalonewindows", "Tomo", false, "active", null, null, 18, 200, null, false),
-        ("かえで", "Trusted User", "standalonewindows", "Kaede", false, "join me", null, "they/them", 28, 1800, null,
+            ("xX_Dark_Xx", "Nuisance", "standalonewindows", "Robot", true, "active", null, null, 2, 0, null, false),
+            ("Haru", "User", "ios", "Robot", true, "active", null, null, 15, 400, null, false),
+            ("みかん", "Known User", "standalonewindows", "Mikan", false, "active", null, "any", 5, 600, null, false),
+            ("abc1234", "Visitor", "standalonewindows", "Robot", true, "active", null, null, 3, 2, null, false),
+            ("Nova", "Trusted User", "standalonewindows", "Nova", false, "active", null, null, 7, 900, null, false),
+            ("りん", "User", "standalonewindows", "Rin", false, "ask me", null, "she/her", 25, 250, null, false),
+            ("Echo_9", "New User", "standalonewindows", "Robot", true, "active", null, null, 4, 1, null, false),
+            ("Sora", "Known User", "android", "Sora", false, "active", null, null, 10, 700, null, false),
+            ("Tomo", "User", "standalonewindows", "Tomo", false, "active", null, null, 18, 200, null, false),
+            ("かえで", "Trusted User", "standalonewindows", "Kaede", false, "join me", null, "they/them", 28, 1800, null,
             false),
-        ("John_Doe", "Visitor", "standalonewindows", "Robot", true, "active", null, null, 6, 3, null, false),
-        ("ゆめ", "New User", "standalonewindows", "Robot", true, "active", null, null, 0, 0, null, false)
-    ];
+            ("John_Doe", "Visitor", "standalonewindows", "Robot", true, "active", null, null, 6, 3, null, false),
+            ("ゆめ", "New User", "standalonewindows", "Robot", true, "active", null, null, 0, 0, null, false)
+        ];
 
     /// <summary>The whole instance card: world, banner picture and the players above.</summary>
     public static InstanceSnapshot Instance()
@@ -51,7 +50,7 @@ internal static class DebugFixtures
         var now = DateTime.Now;
         var users = Players.Select(Player).ToArray();
 
-        return new InstanceSnapshot(
+        return new(
             true,
             $"{WorldId}:26582~public",
             $"{WorldId}:26582~public",
@@ -66,10 +65,7 @@ internal static class DebugFixtures
             "jp",
             "",
             "",
-            "26582",
-            "",
-            false,
-            false);
+            "26582");
     }
 
     /// <summary>A short history of automatic actions against the same players.</summary>
@@ -96,7 +92,7 @@ internal static class DebugFixtures
             ? score.ToString(CultureInfo.InvariantCulture)
             : $"{score} · {string.Join(", ", reasons.Select(Describe))}";
 
-        return new OperationEntry(id, at.ToUnixTimeMilliseconds(), kind, profile.Id, profile.DisplayName, detail,
+        return new(id, at.ToUnixTimeMilliseconds(), kind, profile.Id, profile.DisplayName, detail,
             RobotAvatar(index), false);
     }
 
@@ -128,7 +124,7 @@ internal static class DebugFixtures
         var (profile, score, reasons) = Assess(index);
         var icon = RobotAvatar(index);
 
-        return new InstanceUser(
+        return new(
             profile.Id,
             spec.Name,
             spec.Local,

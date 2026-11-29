@@ -34,6 +34,9 @@ internal partial class FriendRequestService
         _ = RunAsync(_stop.Token);
     }
 
+    /// <summary>The requests as the data plane serves them. The window fetches them, not the push.</summary>
+    internal FriendRequest[] DataRequests => Build();
+
     private async Task<NativeResponse?> HandleMessageAsync(NativeContext context)
     {
         switch (context.Request.Type)
@@ -116,8 +119,7 @@ internal partial class FriendRequestService
             return;
 
         var rows = notifications
-            .Where(notification => notification.Type == "friendRequest" &&
-                                   notification.SenderUserId is { Length: > 0 })
+            .Where(notification => notification is { Type: "friendRequest", SenderUserId.Length: > 0 })
             .Select(notification => new FriendRequestRow(notification.Id ?? "", notification.SenderUserId!,
                 notification.SenderUsername ?? "", notification.CreatedAt ?? "", notification.Seen ?? false,
                 !notification.Hidden, false, 0, 0))
@@ -149,9 +151,6 @@ internal partial class FriendRequestService
                 row.FirstSeen, InstanceService.Instance.Describe(row.UserId, row.DisplayName)))
         ];
     }
-
-    /// <summary>The requests as the data plane serves them. The window fetches them, not the push.</summary>
-    internal FriendRequest[] DataRequests => Build();
 
     private void Publish()
     {

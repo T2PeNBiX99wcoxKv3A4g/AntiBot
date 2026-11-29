@@ -19,9 +19,6 @@ internal static class Program
     {
         Startup.Mark();
 
-        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux())
-            throw new PlatformNotSupportedException("AntiBot supports Windows and Linux.");
-
         // Main must stay synchronous: [STAThread] is ignored for an async entry point, and the
         // Photino message loop / WebView2 require an STA thread.
         Logging.Initialize(Constants.Name, "antibot");
@@ -155,7 +152,7 @@ internal static class Program
 
             // Starting hidden is only safe with a tray to come back from; when the platform has none,
             // the window is what the user gets instead of nothing at all.
-            if (!manager.CloseToTray && !manager.ShowMainWindowOnStartup)
+            if (manager is { CloseToTray: false, ShowMainWindowOnStartup: false })
             {
                 Log.Information("Starting hidden was asked for, but there is no tray; showing the window");
                 manager.ShowWithNoTray();
@@ -197,25 +194,25 @@ internal static class Program
             Constants.WindowTitle,
             iconPath,
             [
-                new PhotinoTrayMenuItem
+                new()
                 {
                     Id = "open",
                     Label = Localization.Get("tray.open"),
                     Clicked = () => manager.ShowMainWindow()
                 },
-                new PhotinoTrayMenuItem
+                new()
                 {
                     Id = "reload",
                     Label = Localization.Get("tray.reload"),
                     Clicked = manager.ReloadWebView
                 },
-                new PhotinoTrayMenuItem
+                new()
                 {
                     Id = "settings",
                     Label = Localization.Get("tray.settings"),
                     Clicked = () => manager.ShowMainWindow("settings")
                 },
-                new PhotinoTrayMenuItem
+                new()
                 {
                     Id = "exit",
                     Label = Localization.Get("tray.exit"),

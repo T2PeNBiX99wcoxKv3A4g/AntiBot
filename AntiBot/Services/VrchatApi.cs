@@ -189,7 +189,7 @@ internal sealed class VrchatApi : IDisposable
     }
 
     private static string? FriendRequestId(ApiNotification notification) =>
-        notification.Type == "friendRequest" && notification.Id is { Length: > 0 } id ? id : null;
+        notification is { Type: "friendRequest", Id: { Length: > 0 } id } ? id : null;
 
     private async Task<ApiNotification[]> FetchAllAsync(string path, CancellationToken token)
     {
@@ -341,7 +341,7 @@ internal sealed class VrchatApi : IDisposable
 
         var instance = Deserialize(body, VrchatJsonContext.Default.ApiInstance);
         return instance?.Location ??
-               (instance?.WorldId is { Length: > 0 } id && instance.InstanceId is { Length: > 0 } instanceId
+               (instance is { WorldId: { Length: > 0 } id, InstanceId: { Length: > 0 } instanceId }
                    ? $"{id}:{instanceId}"
                    : null);
     }

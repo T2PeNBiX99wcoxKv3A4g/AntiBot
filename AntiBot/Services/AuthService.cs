@@ -3,9 +3,9 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using AntiBot.Messaging;
 using AntiBot.Models;
+using Photino.NET;
 using PhotinoNetUtils.Localization;
 using PhotinoNetUtils.Messaging;
-using Photino.NET;
 
 namespace AntiBot.Services;
 
@@ -311,7 +311,7 @@ internal partial class AuthService
         // Kept until the sign-in (or its second factor) finishes, so the options can store it.
         // Unticking "remember" is a real answer too: it deletes whatever was saved before.
         _pendingRemember = request.RememberPassword;
-        _pendingAutoLogin = request.RememberPassword && request.AutoLogin;
+        _pendingAutoLogin = request is { RememberPassword: true, AutoLogin: true };
         _pendingUsername = request.RememberPassword ? username : null;
         _pendingPassword = request.RememberPassword ? password : null;
 
@@ -740,8 +740,11 @@ internal partial class AuthService
         // A stored session is refreshed before it is left behind; a memory-only one is kept as it is.
         if (previous is not null && previousCookies is not null)
         {
-            if (previous.Stored && previous.Storage is AuthStorage.System or AuthStorage.Tpm
-                    or AuthStorage.Hello or AuthStorage.Software)
+            if (previous is
+                {
+                    Stored: true, Storage: AuthStorage.System or AuthStorage.Tpm
+                    or AuthStorage.Hello or AuthStorage.Software
+                })
                 await PersistAsync(previous);
             else if (!previous.Stored)
                 previous.Cookies = previousCookies;

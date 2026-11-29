@@ -27,7 +27,7 @@ import {LogViewerPage} from "./pages/LogViewerPage";
 import {OperationsPage} from "./pages/OperationsPage";
 import {RequestsPage} from "./pages/RequestsPage";
 import {SettingsPage} from "./pages/SettingsPage";
-import {pageMeta, type Page} from "./pages";
+import {type Page, pageMeta} from "./pages";
 
 /** Pages fade in from a little below, which makes a switch feel like a change of view. */
 const pageIn = keyframes`
@@ -181,22 +181,23 @@ export default function App() {
                         {page === "home"
                             ? <HomePage debug={info?.debug ?? false} onNavigate={setPage}/>
                             : page === "logs"
-                            ? <LogViewerPage log={log}/>
-                            : page === "instance"
-                                ? <InstancePage signedIn={signedIn} onSignIn={() => setPage("account")}/>
-                                : page === "batch"
-                                    ? <BatchPage signedIn={signedIn} onSignIn={() => setPage("account")}/>
-                                    : page === "requests"
-                                        ? <RequestsPage signedIn={signedIn} onSignIn={() => setPage("account")}/>
-                                        : page === "operations"
-                                            ? <OperationsPage/>
-                                            : page === "bots"
-                                                ? <BotsPage debug={info?.debug ?? false} signedIn={signedIn}/>
-                                                : page === "account"
-                                                ? <AccountPage initial={auth} ready={ready} expired={authExpired}/>
-                                                : page === "debug"
-                                                    ? <DebugPage onShowNotice={() => setNoticeOpen(true)}/>
-                                                    : <SettingsPage info={info}/>}
+                                ? <LogViewerPage log={log}/>
+                                : page === "instance"
+                                    ? <InstancePage signedIn={signedIn} onSignIn={() => setPage("account")}/>
+                                    : page === "batch"
+                                        ? <BatchPage signedIn={signedIn} onSignIn={() => setPage("account")}/>
+                                        : page === "requests"
+                                            ? <RequestsPage signedIn={signedIn} onSignIn={() => setPage("account")}/>
+                                            : page === "operations"
+                                                ? <OperationsPage/>
+                                                : page === "bots"
+                                                    ? <BotsPage debug={info?.debug ?? false} signedIn={signedIn}/>
+                                                    : page === "account"
+                                                        ? <AccountPage initial={auth} ready={ready}
+                                                                       expired={authExpired}/>
+                                                        : page === "debug"
+                                                            ? <DebugPage onShowNotice={() => setNoticeOpen(true)}/>
+                                                            : <SettingsPage info={info}/>}
                     </Content>
 
                     <Footer>
