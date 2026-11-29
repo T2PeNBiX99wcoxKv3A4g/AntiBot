@@ -17,6 +17,8 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        Startup.Mark();
+
         if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux())
             throw new PlatformNotSupportedException("AntiBot supports Windows and Linux.");
 
@@ -71,6 +73,9 @@ internal static class Program
 
             Log.Information("Serving React app at {AppUrl}", appUrl);
 
+            var manager = WindowManager.Instance;
+            manager.AppUrl = appUrl;
+
             // Touching each singleton constructs it; the generator registers it and subscribes its
             // native message handlers when the instance is created.
             using var appInfo = new AppInfoService(new(
@@ -120,8 +125,6 @@ internal static class Program
             // Answers where the data plane lives, so the window can fetch its lists from there.
             _ = DataPlaneService.Instance;
 
-            var manager = WindowManager.Instance;
-            manager.AppUrl = appUrl;
             manager.IconPath = AppIcon.EnsureExtracted(typeof(Program).Assembly, Constants.Name);
 
 #if !DEBUG

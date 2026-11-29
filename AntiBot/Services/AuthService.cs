@@ -59,6 +59,7 @@ internal partial class AuthService
     private int _expired;
     private CancellationTokenSource? _expiryReminder;
     private int _generation;
+    private bool _helloStorage;
     private string? _lastAccount;
     private string? _lastAutoLoginError;
     private AuthStorage _legacyStorage = AuthStorage.None;
@@ -71,6 +72,7 @@ internal partial class AuthService
     private SavedAccountPayload[] _saved = [];
     private VrchatApi? _signIn;
     private string _state = "loggedOut";
+    private bool _tpmStorage;
     private string[] _twoFactorMethods = [];
     private DateTimeOffset _userRefreshedAt = DateTimeOffset.MinValue;
 
@@ -134,6 +136,10 @@ internal partial class AuthService
     {
         LoadAccounts();
 
+        // The TPM and Windows Hello answer slowly the first time they are asked, and the answer only
+        // says which storage options the account page offers, so it is read off this path.
+        _ = Task.Run(ProbeStorages);
+
         // Show the account from the last run at once; the network confirms it a moment later.
         if (_active is { Stored: true } active && active.Storage != AuthStorage.Password &&
             Database.Instance.LoadAccount() is { } cached &&
@@ -153,6 +159,18 @@ internal partial class AuthService
     {
         await RestoreAsync();
         AnnounceStartup();
+    }
+
+    /// <summary>
+    ///     Reads whether a TPM and Windows Hello can hold a key, which is slow enough the first time to
+    ///     be worth keeping off the startup path, and tells the interface once it is known.
+    /// </summary>
+    private void ProbeStorages()
+    {
+        _tpmStorage = AuthStore.IsTpmAvailable;
+        _helloStorage = AuthStore.IsHelloAvailable;
+
+        Notify();
     }
 
     /// <summary>
@@ -1742,7 +1760,7 @@ internal partial class AuthService
 
             return new(_state, _account, StorageName(storage), _twoFactorMethods,
                 AuthStore.IsSystemStorageAvailable, AuthStore.SystemStorageName,
-                AuthStore.IsTpmAvailable, AuthStore.IsHelloAvailable, AuthStore.IsSoftwareAvailable, expiresAt,
+                _tpmStorage, _helloStorage, AuthStore.IsSoftwareAvailable, expiresAt,
                 _active?.ChoiceMade ?? false, accounts, _saved);
         }
     }

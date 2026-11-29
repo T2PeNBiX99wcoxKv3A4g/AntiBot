@@ -171,8 +171,13 @@ internal partial class WindowManager
         window.Load(AppUrl);
         _mainWindow = window;
 
-        // The shared gate holds events raised before the page reports ready, then sends them.
-        WebViewEvents.Ready += HideWhenRendered;
+        // The shared gate holds events raised before the page reports ready, then sends them. The
+        // report is also the point the startup clock has been measuring towards.
+        WebViewEvents.Ready += () =>
+        {
+            Log.Information("Interface ready after {Elapsed} ms", Startup.ElapsedMilliseconds);
+            HideWhenRendered();
+        };
         WebViewEvents.Attach(window);
     }
 
