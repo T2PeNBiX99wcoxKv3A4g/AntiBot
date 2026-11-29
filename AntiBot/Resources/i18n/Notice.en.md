@@ -4,7 +4,7 @@
 
 I must acknowledge that, from a technical standpoint, this software cannot prevent BOTs from ripping avatar data. A BOT may, upon entering an instance, obtain a secret directly and use it to rip avatar data. In other words, from a technical standpoint, the only way to avoid such BOTs is to **avoid public, group+ and friend+ instances entirely**.
 
-Furthermore, if any friend has accepted a request from such a BOT, **that friend should be removed**.
+Furthermore, if any friend has accepted a friend request from such a BOT, **that friend should be removed**.
 
 I sincerely apologize that, having built this software on an incorrect assumption, I have wasted the time of the users currently using it.
 
