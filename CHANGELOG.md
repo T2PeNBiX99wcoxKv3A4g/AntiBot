@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.1.1](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.1.0..v1.1.1) - 2026-11-29
+
+### ⚡ Performance
+
+- Suspend the hidden page after a minute instead of five - ([09dcff6](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/09dcff6d123a7209b079b4db827b925bb39f969c))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([f22b36d](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/f22b36daef6b9703a07a5843dc62ea5b11dadffa))
+
+### Build
+
+- Update the native library from the v0.1.1 release - ([472e47d](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/472e47db6010e8e81542f4beb9a16cf7a0d5240e))
+- Copy the current Photino libraries into Libs - ([57f8a64](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/57f8a64e45c139d7557804dece0419ee713f65fb))
+
+
 ## [1.1.0](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.0.0..v1.1.0) - 2026-11-29
 
 ### ⛰️  Features
