@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.1.4](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.1.3..v1.1.4) - 2026-11-30
+
+### ⚙️ Miscellaneous Tasks
+
+- Grant the workflows read access to GitHub Packages - ([6dbdca7](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/6dbdca728d5f52766a192528c7fb94e7177b77f2))
+- Authenticate the feed for the release build - ([ca0d01e](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/ca0d01e558dceb6aed735d10ef73ef58ee935ac2))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([bfcdd4a](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/bfcdd4a80e3676419fd10c66a93297d6975cdcc0))
+
+### Build
+
+- Take Photino from the packages instead of Libs - ([4db53c9](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/4db53c91cfe5fee5cc10e003774931c631e31365))
+
+
 ## [1.1.3](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.1.2..v1.1.3) - 2026-11-30
 
 ### Action
