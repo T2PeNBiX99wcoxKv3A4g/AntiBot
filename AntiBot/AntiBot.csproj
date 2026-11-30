@@ -60,12 +60,10 @@
         <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
         <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
         <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
-        <!-- Photino.NET comes from Libs, the build the app is developed against: the packaged one does
-             not have the resource handler this app serves its page with. -->
-        <Reference Include="Photino.NET">
-            <HintPath>Libs\Photino.NET.dll</HintPath>
-        </Reference>
-        <!-- PhotinoNETUtils is referenced as a DLL, so its own dependencies have to be listed here too. -->
+        <!-- Photino.NET.Rs is this fork's managed package; it carries the resource handler this app
+             serves its page with. -->
+        <PackageReference Include="Photino.NET.Rs" Version="4.2.0" />
+        <!-- PhotinoNETUtils brings its own dependencies, so they no longer have to be listed here. -->
         <PackageReference Include="securifybv.ShellLink" Version="0.1.0" />
         <PackageReference Include="QRCoder" Version="1.9.0" />
         <PackageReference Include="Serilog" Version="4.4.0" />
@@ -90,15 +88,13 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Analyzer Include="Libs\PhotinoNETUtils.Generators.dll" />
         <AdditionalFiles Include="Resources\i18n\*.jsonc" />
     </ItemGroup>
 
     <PropertyGroup>
-        <!-- One executable per platform under Libs/CodeGen/<rid>; the host RID picks the right one.
-             Framework-dependent single-file: a Windows machine can cross-publish the Linux build. -->
-        <SettingsCodeGenPath>$(MSBuildProjectDirectory)\Libs\CodeGen\$(NETCoreSdkRuntimeIdentifier)\PhotinoNETUtils.CodeGen</SettingsCodeGenPath>
-        <SettingsCodeGenPath Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(SettingsCodeGenPath).exe</SettingsCodeGenPath>
+        <!-- The TypeScript generator travels in PhotinoNETUtils, under tools/; the package path
+             property is filled in by restore, so no version is written here. -->
+        <SettingsCodeGenPath>$(PkgPhotinoNETUtils)\tools\net11.0\any\PhotinoNETUtils.CodeGen.dll</SettingsCodeGenPath>
         <SettingsTypeScriptPath>$(MSBuildProjectDirectory)\UserInterface\src\api\settings.generated.ts</SettingsTypeScriptPath>
         <SettingsSchemaPath>$(MSBuildProjectDirectory)\UserInterface\src\api\settings.schema.json</SettingsSchemaPath>
         <LocalizationKeysPath>$(MSBuildProjectDirectory)\UserInterface\src\api\i18n.generated.ts</LocalizationKeysPath>
@@ -111,7 +107,7 @@
             Condition="Exists('$(SettingsCodeGenPath)')"
             Inputs="$(TranslationFile);$(SettingsCodeGenPath)"
             Outputs="$(LocalizationKeysPath)">
-        <Exec Command="&quot;$(SettingsCodeGenPath)&quot; --i18n &quot;$(TranslationFile)&quot; --i18n-out &quot;$(LocalizationKeysPath)&quot;"/>
+        <Exec Command="dotnet &quot;$(SettingsCodeGenPath)&quot; --i18n &quot;$(TranslationFile)&quot; --i18n-out &quot;$(LocalizationKeysPath)&quot;"/>
     </Target>
 
     <!-- The settings come from the compiled model: the compiler has already resolved #if, partial
@@ -122,40 +118,17 @@
             Condition="Exists('$(SettingsCodeGenPath)')"
             Inputs="@(IntermediateAssembly);$(SettingsCodeGenPath)"
             Outputs="$(SettingsTypeScriptPath);$(SettingsSchemaPath)">
-        <Exec Command="&quot;$(SettingsCodeGenPath)&quot; --assembly &quot;@(IntermediateAssembly)&quot; --out &quot;$(SettingsTypeScriptPath)&quot; --schema &quot;$(SettingsSchemaPath)&quot;"/>
+        <Exec Command="dotnet &quot;$(SettingsCodeGenPath)&quot; --assembly &quot;@(IntermediateAssembly)&quot; --out &quot;$(SettingsTypeScriptPath)&quot; --schema &quot;$(SettingsSchemaPath)&quot;"/>
     </Target>
 
     <ItemGroup>
-        <Reference Include="PhotinoNETUtils">
-            <HintPath>Libs\PhotinoNETUtils.dll</HintPath>
-            <Private>true</Private>
-        </Reference>
+        <PackageReference Include="PhotinoNETUtils" Version="0.54.1" GeneratePathProperty="true" />
     </ItemGroup>
 
     <ItemGroup>
         <EmbeddedResource Include="Resources\**" />
     </ItemGroup>
 
-
-    <!-- The native library comes from Libs beside the project. Both paths matter:
-         a build copies it next to the executable, so a debug run finds it, and a publish lets the
-         single-file bundler pack it and extract it at start, so the executable stands alone.
-         A plain content item is packed on Windows (it is a `.dll`) but left beside the executable on
-         Linux, because a `.so` counts as unknown content: `IncludeAllContentForSelfExtract` is the
-         switch that packs those too. It is the legacy spelling of that behaviour, hence the suppressed
-         warning; when it is removed, this file has to become a native asset instead. -->
-    <ItemGroup>
-        <None Include="Libs\Photino.Native.dll"
-              Condition="'$(RuntimeIdentifier)' == 'win-x64' Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows')))"
-              CopyToOutputDirectory="PreserveNewest"
-              CopyToPublishDirectory="PreserveNewest"
-              Link="Photino.Native.dll"
-              Visible="false"/>
-        <None Include="Libs\Photino.Native.so"
-              Condition="'$(RuntimeIdentifier)' == 'linux-x64' Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Linux')))"
-              CopyToOutputDirectory="PreserveNewest"
-              CopyToPublishDirectory="PreserveNewest"
-              Link="Photino.Native.so"
-              Visible="false"/>
-    </ItemGroup>
+    <!-- Photino.Native.Rs carries runtimes/<rid>/native/Photino.Native.dll and .so, so restore copies
+         the file beside the executable and the single-file bundler takes it from the package. -->
 </Project>
