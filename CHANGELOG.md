@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.1.2](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.1.1..v1.1.2) - 2026-11-30
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([13b555e](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/13b555e17d7966858bbed743379987498182fce9))
+
+### Build
+
+- Take the PhotinoNETUtils 0.52.1 build - ([9ea3b66](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/9ea3b663c11aeab4ff680b6ae2dd7ebef1398787))
+
+
 ## [1.1.1](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.1.0..v1.1.1) - 2026-11-29
 
 ### ⚡ Performance
