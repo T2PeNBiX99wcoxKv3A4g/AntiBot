@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.2.0](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.1.5..v1.2.0) - 2026-11-30
+
+### ⛰️  Features
+
+- Keep devtools and browser shortcuts out of release builds - ([72152c2](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/72152c297c4b7cbd3c90b290e5476046d4eb8180))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([1a5db8d](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/1a5db8d55b395ebfde76002912ad92783506cf85))
+
+### Build
+
+- *(site)* Import the renamed site package - ([4b7bcec](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/4b7bcecaf4831f202e0a1c501928c41bfa365232))
+
+
 ## [1.1.5](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.1.4..v1.1.5) - 2026-11-30
 
 ### Action
