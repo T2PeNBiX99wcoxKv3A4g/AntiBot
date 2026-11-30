@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.5](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.1.4..v1.1.5) - 2026-11-30
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([c954fda](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/c954fda53b1816795c97f6d1c08f21498cae92da))
+
+
 ## [1.1.4](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.1.3..v1.1.4) - 2026-11-30
 
 ### ⚙️ Miscellaneous Tasks
