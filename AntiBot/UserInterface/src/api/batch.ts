@@ -1,5 +1,5 @@
-import type {LocalizationKey} from "@photino-net-utils/bridge";
-import {Native} from "@photino-net-utils/bridge";
+import type {LocalizationKey} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
+import {Native} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {data} from "./data";
 import {type InstanceUser, toUser} from "./instance";
 

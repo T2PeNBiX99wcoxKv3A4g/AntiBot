@@ -4,7 +4,7 @@ import {
     resetSettings as reset,
     saveSettings as save,
     type ThemeMode
-} from "@photino-net-utils/bridge";
+} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import type {InstanceUser} from "./instance";
 import type {AppSettingsGenerated} from "./settings.generated";
 

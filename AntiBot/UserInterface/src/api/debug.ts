@@ -1,4 +1,4 @@
-import {Native} from "@photino-net-utils/bridge";
+import {Native} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import type {ThreatReason} from "./instance";
 
 /** Everything the scoring looks at, plus what it decided. */

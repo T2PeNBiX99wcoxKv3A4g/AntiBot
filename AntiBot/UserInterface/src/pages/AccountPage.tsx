@@ -1,7 +1,7 @@
 import {type FormEvent, useCallback, useEffect, useRef, useState} from "react";
 import styled from "styled-components";
-import type {LocalizationKey} from "@photino-net-utils/bridge";
-import {Native, useTranslation} from "@photino-net-utils/bridge";
+import type {LocalizationKey} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
+import {Native, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {
     type AccountSummary,
     type AuthSnapshot,

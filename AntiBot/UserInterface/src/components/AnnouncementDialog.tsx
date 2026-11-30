@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from "react";
 import styled, {keyframes} from "styled-components";
-import {Markdown, useLocale, useTranslation} from "@photino-net-utils/bridge";
+import {Markdown, useLocale, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import noticeEn from "../../../Resources/i18n/Notice.en.md?raw";
 import noticeJa from "../../../Resources/i18n/Notice.ja.md?raw";
 import noticeZhCn from "../../../Resources/i18n/Notice.zh-CN.md?raw";

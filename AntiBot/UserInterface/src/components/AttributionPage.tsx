@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import {useTranslation} from "@photino-net-utils/bridge";
+import {useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {AttributionBrowser} from "./AttributionBrowser";
 
 /** The open-source notices, shown as a page over the settings rather than in the settings flow. */

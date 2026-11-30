@@ -1,7 +1,7 @@
 import {lazy, Suspense, useEffect, useRef, useState} from "react";
 import styled from "styled-components";
-import type {LocalizationKey, ThemeMode} from "@photino-net-utils/bridge";
-import {loadStrings, Markdown, type Translate, useTranslation} from "@photino-net-utils/bridge";
+import type {LocalizationKey, ThemeMode} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
+import {loadStrings, Markdown, type Translate, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {desktopAvailable, openLogFolder} from "../api/logs";
 import {
     type AppSettings,

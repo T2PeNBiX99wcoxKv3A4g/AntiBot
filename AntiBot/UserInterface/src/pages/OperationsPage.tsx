@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import styled from "styled-components";
-import type {LocalizationKey} from "@photino-net-utils/bridge";
-import {useLocale, useTranslation} from "@photino-net-utils/bridge";
+import type {LocalizationKey} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
+import {useLocale, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {
     clearOperations,
     getOperations,

@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from "react";
 import styled from "styled-components";
-import {type Translate, useLocale, useTranslation} from "@photino-net-utils/bridge";
+import {type Translate, useLocale, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {addTestBot, type BotEntry, exportBots, getBots, onBotsChanged, removeBot} from "../api/bots";
 import type {InstanceUser, ThreatReason} from "../api/instance";
 import {TrashIcon} from "../components/Icons";

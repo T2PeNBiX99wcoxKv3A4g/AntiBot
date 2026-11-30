@@ -1,7 +1,7 @@
 import {memo, type ReactNode, useEffect, useMemo, useState} from "react";
 import styled from "styled-components";
-import type {LocalizationKey} from "@photino-net-utils/bridge";
-import {useTranslation} from "@photino-net-utils/bridge";
+import type {LocalizationKey} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
+import {useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {desktopAvailable, exportLog, type LogLine} from "../api/logs";
 import {ArrowDownIcon, DownloadIcon, LogIcon, SearchIcon, TrashIcon, XIcon} from "../components/Icons";
 import {VirtualLog} from "../components/VirtualLog";

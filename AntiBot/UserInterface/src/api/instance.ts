@@ -1,5 +1,5 @@
-import type {LocalizationKey} from "@photino-net-utils/bridge";
-import {Native} from "@photino-net-utils/bridge";
+import type {LocalizationKey} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
+import {Native} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {type DataBlock, readBlock} from "./data";
 
 /** One scoring signal: a translation key, the points it added (negative for trust) and a placeholder. */

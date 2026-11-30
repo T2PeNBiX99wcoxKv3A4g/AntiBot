@@ -1,5 +1,5 @@
 import styled, {css, keyframes} from "styled-components";
-import {useTranslation} from "@photino-net-utils/bridge";
+import {useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import type {LogStatus} from "../api/logs";
 import {type Page, pageMeta, pageOrder} from "../pages";
 

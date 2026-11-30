@@ -7,7 +7,7 @@ import {
     useTheme,
     useTranslation,
     useWindowCorners
-} from "@photino-net-utils/bridge";
+} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {getSettings, markNoticeSeen, normalizeTheme} from "./api/settings";
 import {type AppInfo, getAppInfo, getUpdateStatus, type UpdateCheck} from "./api/system";
 import {AnnouncementDialog, NOTICE_VERSION} from "./components/AnnouncementDialog";

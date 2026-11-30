@@ -20,7 +20,7 @@ export {
     setStartup,
     startUpdateDownload,
     startupStatus
-} from "@photino-net-utils/bridge";
+} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 
 /** Where the releases page lives when the interface runs in a plain browser. */
 export const RELEASES_URL = "https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/releases/latest";
