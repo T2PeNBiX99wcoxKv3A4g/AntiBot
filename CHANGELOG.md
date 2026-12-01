@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.5](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.4..v1.2.5) - 2026-12-01
+
+### ⚙️ Miscellaneous Tasks
+
+- Rebuild against Photino.NET 4.4.5 - ([3fd0d5b](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/3fd0d5bfb151f70d4956241804352b3a7394f3e6))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([7669ec5](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/7669ec51e5b9cd37a163a50c43982c3b9978c2a2))
+
+
 ## [1.2.4](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.3..v1.2.4) - 2026-12-01
 
 ### ⚙️ Miscellaneous Tasks
