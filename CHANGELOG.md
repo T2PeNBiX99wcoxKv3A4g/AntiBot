@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.2.1](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.0..v1.2.1) - 2026-12-01
+
+### ⚙️ Miscellaneous Tasks
+
+- Note why the Windows SDK reference pack keeps its version - ([8847f47](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/8847f470300cd65cdc9a29f8c0826b1113996b08))
+- Let NuGet float the package versions - ([7ede3d2](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/7ede3d2b3378b090f5137780537c74728ded9187))
+- Update packages and move to the new window APIs - ([2fd0627](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/2fd062732ac20b6f1afaeb3c1758002aab78682a))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([58f014b](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/58f014b9dca367e244afa6247be4d35e03ac4367))
+
+### Build
+
+- *(site)* Follow the reader's light or dark setting - ([b28a5a6](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/b28a5a64c1f5d7abe4b16bde4c69d4add4e4a3ba))
+- *(site)* Name the changelog page in each language - ([b495479](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/b49547943fc62eea8269d3d494e5027a70c6c3e3))
+- *(site)* Translate the licence line in the footer - ([5070506](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/50705068ce86598902e8da7df2ab5f74732c20ea))
+- *(site)* Follow Pressroom 0.2 and one footer - ([480dd87](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/480dd87fca039ff9b42515a7d096bea9d7350642))
+- *(site)* Rebuild the site with Pressroom - ([e309f43](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/e309f432ae2174321d96de0b20bbdf140998a977))
+
+
 ## [1.2.0](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.1.5..v1.2.0) - 2026-11-30
 
 ### ⛰️  Features
