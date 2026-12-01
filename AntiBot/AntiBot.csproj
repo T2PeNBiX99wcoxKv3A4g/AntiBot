@@ -45,6 +45,8 @@
     </PropertyGroup>
 
     <ItemGroup Condition="($([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win')) Or ('$(RuntimeIdentifier)' == '' And $([System.String]::Copy('$(NETCoreSdkPortableRuntimeIdentifier)').StartsWith('win')))) and '$(DisableHello)' != 'true'">
+        <!-- The pack is a DotnetPlatform package, which NuGet refuses as a PackageReference, and
+             PackageDownload takes one exact version; the hint paths need that same version. -->
         <PackageDownload Include="Microsoft.Windows.SDK.NET.Ref" Version="[10.0.28000.87]" />
         <Reference Include="Microsoft.Windows.SDK.NET">
             <HintPath>$(NuGetPackageRoot)microsoft.windows.sdk.net.ref\10.0.28000.87\lib\net9.0\Microsoft.Windows.SDK.NET.dll</HintPath>
