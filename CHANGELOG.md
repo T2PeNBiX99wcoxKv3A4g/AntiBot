@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.4-8de4398](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.4-fe25973..v1.2.4-8de4398) - 2026-12-01
+
+### ⚙️ Miscellaneous Tasks
+
+- Authenticate the feed and build installers in the pre-release - ([8de4398](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/8de439826550a3b2327a0cbd77f59dac32129cf2))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([69d6282](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/69d628214794e7331e11b095f4cc6e26e51c4b78))
+
+
 ## [1.2.4-fe25973](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.3..v1.2.4-fe25973) - 2026-12-01
 
 ### ⚙️ Miscellaneous Tasks
