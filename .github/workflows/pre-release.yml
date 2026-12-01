@@ -27,6 +27,7 @@ jobs:
       runtimes: '["win-x64", "linux-x64"]'
       version_file_path: ./AntiBot/AntiBot.csproj
       version_keyword: Version
+      nuget_feed_owner: ${{ github.repository_owner }}
       prerelease: true
       msi_script: 'installer/windows/build-msi.ps1'
       rpm_script: 'installer/linux/build-rpm.sh'
