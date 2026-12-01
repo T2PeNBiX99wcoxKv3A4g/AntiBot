@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.4](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.3..v1.2.4) - 2026-12-01
+
+### ⚙️ Miscellaneous Tasks
+
+- Fix the pre-release workflow and keep the stable package range - ([b5cb9a9](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/b5cb9a954a1b298a0dbcd7d920a34b6d63edb85c))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([3cb038c](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/3cb038c8c1c134b8857c79e1fb61752cffc91e03))
+
+
 ## [1.2.3](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.2..v1.2.3) - 2026-12-01
 
 ### 🐛 Bug Fixes
