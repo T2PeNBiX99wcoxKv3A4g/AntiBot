@@ -29,6 +29,20 @@ updates:
       - dependency-name: "@babel/plugin-transform-runtime"
         update-types: ["version-update:semver-major"]
 
+  # The site — Site/package.json
+  # No lockfile is committed on purpose, so this only covers direct dependencies.
+  - package-ecosystem: npm
+    directory: /Site
+    schedule:
+      interval: daily
+    groups:
+      site-npm:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

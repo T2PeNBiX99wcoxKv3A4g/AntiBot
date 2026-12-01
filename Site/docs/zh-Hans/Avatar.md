@@ -40,4 +40,4 @@ avtr_4d3c393f-ef70-4468-bb9e-8380f8a43d8f
 
 AntiBot 监听 VRChat 的 OSC 输出（UDP 9001）。VRChat 每次换头像都会发送 `/avatar/change`，所以 AntiBot 知道你穿着什么，已经是目标头像时就不会重复请求。
 
-启用 OSC 和确认端口见 [OSC](OSC)。
+启用 OSC 和确认端口见 [OSC](./OSC.md)。

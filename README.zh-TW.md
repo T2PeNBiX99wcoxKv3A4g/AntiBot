@@ -4,7 +4,7 @@
   <p><strong>把機器人擋在你的 VRChat 實例之外。</strong></p>
   <p>
     <a href="https://t2penbix99wcoxkv3a4g.github.io/AntiBot/">網站</a> ·
-    <a href="https://t2penbix99wcoxkv3a4g.github.io/AntiBot/#/docs/Getting-Started">文件</a>
+    <a href="https://t2penbix99wcoxkv3a4g.github.io/AntiBot/en-US/docs/Getting-Started/">文件</a>
   </p>
   <p>
     <a href="README.md">English</a> ·
@@ -133,7 +133,7 @@ libayatana-appindicator3.so.1   （或較舊的 libappindicator3.so.1）
 4. **選擇操作。** 在 **設定 → 自動保護**中開啟你要的項目。安全模式和切換頭像需要 OSC；其他
    功能不需要。
 
-完整說明請見[文件](https://t2penbix99wcoxkv3a4g.github.io/AntiBot/#/docs/Getting-Started)。
+完整說明請見[文件](https://t2penbix99wcoxkv3a4g.github.io/AntiBot/en-US/docs/Getting-Started/)。
 
 ## 建置
 

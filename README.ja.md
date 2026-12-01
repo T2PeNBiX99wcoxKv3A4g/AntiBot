@@ -4,7 +4,7 @@
   <p><strong>VRChat のインスタンスからボットを締め出します。</strong></p>
   <p>
     <a href="https://t2penbix99wcoxkv3a4g.github.io/AntiBot/">ウェブサイト</a> ·
-    <a href="https://t2penbix99wcoxkv3a4g.github.io/AntiBot/#/docs/Getting-Started">ドキュメント</a>
+    <a href="https://t2penbix99wcoxkv3a4g.github.io/AntiBot/en-US/docs/Getting-Started/">ドキュメント</a>
   </p>
   <p>
     <a href="README.md">English</a> ·
@@ -148,7 +148,7 @@ WebView ライブラリがない場合、起動時に `Unable to load shared lib
 4. **アクションを選びます。** **設定 → 自動保護**で必要なものを有効にします。セーフモードと
    アバターの切り替えには OSC が必要で、それ以外は OSC なしで動作します。
 
-詳しい手順は[ドキュメント](https://t2penbix99wcoxkv3a4g.github.io/AntiBot/#/docs/Getting-Started)
+詳しい手順は[ドキュメント](https://t2penbix99wcoxkv3a4g.github.io/AntiBot/en-US/docs/Getting-Started/)
 を参照してください。
 
 ## ビルド

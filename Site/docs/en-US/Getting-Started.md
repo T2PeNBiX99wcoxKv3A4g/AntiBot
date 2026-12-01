@@ -6,7 +6,7 @@ AntiBot reads the log VRChat already writes, shows who is in your instance, and 
 
 - Windows or Linux, x64. The download is self-contained, so the .NET runtime does not need to be installed.
 - VRChat running on the same machine. AntiBot reads its log, so it only knows about an instance while VRChat is in it.
-- OSC enabled in VRChat for the two actions that use it: Safe Mode and the avatar switch. See [OSC](OSC).
+- OSC enabled in VRChat for the two actions that use it: Safe Mode and the avatar switch. See [OSC](./OSC.md).
 
 ## 1. Sign in
 
@@ -28,7 +28,7 @@ AntiBot tails the newest `output_log_*.txt` in that folder. It does not need a m
 
 The threshold is a score. Every new user is scored, and the reasons are shown next to the score. Nothing happens below the threshold, and friends and whitelisted users are never acted on.
 
-See [Threat scoring](Threat-Scoring) for what goes into the number, and [Automatic protection](Automatic-Protection) for what happens above it.
+See [Threat scoring](./Threat-Scoring.md) for what goes into the number, and [Automatic protection](./Automatic-Protection.md) for what happens above it.
 
 ## 4. Pick the actions
 

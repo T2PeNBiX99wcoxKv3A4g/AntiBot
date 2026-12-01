@@ -4,7 +4,7 @@
   <p><strong>让机器人远离你的 VRChat 实例。</strong></p>
   <p>
     <a href="https://t2penbix99wcoxkv3a4g.github.io/AntiBot/">网站</a> ·
-    <a href="https://t2penbix99wcoxkv3a4g.github.io/AntiBot/#/docs/Getting-Started">文档</a>
+    <a href="https://t2penbix99wcoxkv3a4g.github.io/AntiBot/en-US/docs/Getting-Started/">文档</a>
   </p>
   <p>
     <a href="README.md">English</a> ·
@@ -132,7 +132,7 @@ soname 属于哪个软件包，可以询问包管理器 —— 例如
 4. **选择操作。** 在 **设置 → 自动保护**中开启你要的项目。安全模式和切换头像需要 OSC；其他
    功能不需要。
 
-完整说明请见[文档](https://t2penbix99wcoxkv3a4g.github.io/AntiBot/#/docs/Getting-Started)。
+完整说明请见[文档](https://t2penbix99wcoxkv3a4g.github.io/AntiBot/en-US/docs/Getting-Started/)。
 
 ## 构建
 

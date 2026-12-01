@@ -40,4 +40,4 @@ It does **not** switch back automatically. Switch back yourself when the instanc
 
 AntiBot listens to VRChat's OSC output on UDP 9001. VRChat sends `/avatar/change` whenever the avatar changes, so AntiBot knows what you are wearing and skips the request when it is already the target.
 
-See [OSC](OSC) for enabling OSC and checking the port.
+See [OSC](./OSC.md) for enabling OSC and checking the port.

@@ -4,7 +4,7 @@
   <p><strong>Keep bots out of your VRChat instance.</strong></p>
   <p>
     <a href="https://t2penbix99wcoxkv3a4g.github.io/AntiBot/">Website</a> ·
-    <a href="https://t2penbix99wcoxkv3a4g.github.io/AntiBot/#/docs/Getting-Started">Documentation</a>
+    <a href="https://t2penbix99wcoxkv3a4g.github.io/AntiBot/en-US/docs/Getting-Started/">Documentation</a>
   </p>
   <p>
     <a href="README.ja.md">日本語</a> ·
@@ -143,7 +143,7 @@ To find the package that owns a missing soname, ask your package manager — for
 4. **Pick the actions** under **Settings → Automatic protection**. Safe Mode and the avatar switch
    need OSC; everything else works without it.
 
-The full guide is in the [documentation](https://t2penbix99wcoxkv3a4g.github.io/AntiBot/#/docs/Getting-Started).
+The full guide is in the [documentation](https://t2penbix99wcoxkv3a4g.github.io/AntiBot/en-US/docs/Getting-Started/).
 
 ## Building
 

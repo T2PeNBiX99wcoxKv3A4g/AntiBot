@@ -6,7 +6,7 @@ AntiBot 讀取 VRChat 自己寫出的日誌，顯示實例裡有誰，並替每�
 
 - Windows 或 Linux，x64。下載的是自包含版本，不需要另外安裝 .NET 執行階段。
 - 同一台電腦上執行著 VRChat。AntiBot 讀取它的日誌，所以只有在 VRChat 進入實例後才知道裡面的情況。
-- 兩個需要 OSC 的操作（安全模式和切換頭像）要在 VRChat 中啟用 OSC，見 [OSC](OSC)。
+- 兩個需要 OSC 的操作（安全模式和切換頭像）要在 VRChat 中啟用 OSC，見 [OSC](./OSC.md)。
 
 ## 1. 登入
 
@@ -28,7 +28,7 @@ AntiBot 會跟隨該資料夾中最新的 `output_log_*.txt`。不需要模組�
 
 閾值是一個分數。每個新使用者都會被評分，原因顯示在分數旁邊。低於閾值時什麼都不會發生，好友和白名單使用者永遠不會被處理。
 
-分數的構成見 [威脅評分](Threat-Scoring)，超過閾值後的動作見 [自動保護](Automatic-Protection)。
+分數的構成見 [威脅評分](./Threat-Scoring.md)，超過閾值後的動作見 [自動保護](./Automatic-Protection.md)。
 
 ## 4. 選擇操作
 

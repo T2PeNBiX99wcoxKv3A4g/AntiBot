@@ -11,7 +11,7 @@ on:
       - "README.*.md"
       - "LICENSE*"
       - "Site/**"
-      - ".github/workflows/site.yml"
+      - ".github/workflows/pages.yml"
 
 permissions:
   packages: read
