@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.3](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.2..v1.2.3) - 2026-12-01
+
+### 🐛 Bug Fixes
+
+- *(linux)* Apply the window transparency after GTK realised the window - ([c5c9796](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/c5c9796eb12ea234f284ee769f375ac8d634a58a))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([1f5bc60](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/1f5bc60151650e05ce07648200d2e52c343aa98c))
+
+
 ## [1.2.2](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.1..v1.2.2) - 2026-12-01
 
 ### Action
