@@ -10,7 +10,7 @@
         <!-- Generate embedded file manifest when the shared static server serves Resources/wwwroot -->
         <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
         <RootNamespace>AntiBot</RootNamespace>
-        <Version>1.2.1</Version>
+        <Version>1.2.2</Version>
         <Description>VRChat anti-bot tooling with a live VRChat log viewer.</Description>
         <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
         <!-- A reference's XML file is IntelliSense text the running app never reads, and the Windows
