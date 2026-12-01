@@ -65,6 +65,7 @@
         <!-- Photino.NET.Rs is this fork's managed package; it carries the resource handler this app
              serves its page with. -->
         <PackageReference Include="Photino.NET.Rs" Version="4.*" />
+        <!-- The 4.4.5 packages carry the Linux callback string fixes. -->
         <!-- PhotinoNETUtils brings its own dependencies, so they no longer have to be listed here. -->
         <PackageReference Include="securifybv.ShellLink" Version="0.1.*" />
         <PackageReference Include="QRCoder" Version="1.*" />
