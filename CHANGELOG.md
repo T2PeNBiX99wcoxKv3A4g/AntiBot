@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.4-fe25973](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.3..v1.2.4-fe25973) - 2026-12-01
+
+### ⚙️ Miscellaneous Tasks
+
+- Build the pre-release against the tray pre-release packages - ([fe25973](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/fe2597332a6272fb3602e9b51603a299baa0ea4f))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([3cb038c](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/3cb038c8c1c134b8857c79e1fb61752cffc91e03))
+
+
 ## [1.2.3](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.2..v1.2.3) - 2026-12-01
 
 ### 🐛 Bug Fixes
