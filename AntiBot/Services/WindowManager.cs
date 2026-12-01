@@ -165,11 +165,17 @@ internal partial class WindowManager
         if (IconPath is { Length: > 0 } icon)
             window.SetIconFile(icon);
 
-        // The interface draws its own title bar. On Windows the native frame stays and WindowFrame
-        // hides its non-client area, because a chromeless popup is a window no shell — or tiling
-        // window manager — will arrange. Elsewhere chromeless is still the simplest way.
-        if (!OperatingSystem.IsWindows())
+        // The interface draws its own title bar. On Windows the platform frame stays and only the
+        // non-client area goes away, because a chromeless popup is a window no shell — or tiling
+        // window manager — will arrange. On Linux the window is chromeless and transparent, since GTK
+        // has no frame and the interface paints its own rounded corners.
+        if (OperatingSystem.IsWindows())
+            window.SetChromeless(true, keepFrame: true);
+        else
             window.SetChromeless(true);
+
+        if (OperatingSystem.IsLinux())
+            window.SetTransparent(true);
 
         window.RegisterWindowCreatedHandler((_, _) =>
         {
@@ -179,8 +185,6 @@ internal partial class WindowManager
 
             if (OperatingSystem.IsWindows())
             {
-                WindowFrame.RemoveTitleBar(window.WindowHandle);
-
                 // Photino drops a Start Menu shortcut for the toast registration and never revisits
                 // it, so a build that moved or changed its icon would keep the old one.
                 StartMenuShortcut.Refresh(Constants.WindowTitle);
@@ -188,7 +192,11 @@ internal partial class WindowManager
             else if (OperatingSystem.IsLinux())
             {
                 LinuxWindow.UseClientSideFrame(window.WindowHandle);
-                DrawsWindowCorners = LinuxWindow.EnableTransparency(window.WindowHandle);
+
+                // The native layer applied the RGBA visual while it created the window; WebKit still
+                // paints its own background behind the page.
+                DrawsWindowCorners = LinuxGtk.CanBeTransparent
+                                     && LinuxGtk.MakeWebViewTransparent(window.WindowHandle);
             }
 
             // Hiding a window while its web view is still starting leaves it blank, so it stays
