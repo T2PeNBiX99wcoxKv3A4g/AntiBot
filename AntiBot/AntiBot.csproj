@@ -64,7 +64,7 @@
         <PackageReference Include="Microsoft.Data.Sqlite" Version="11.*" />
         <!-- Photino.NET.Rs is this fork's managed package; it carries the resource handler this app
              serves its page with. -->
-        <PackageReference Include="Photino.NET.Rs" Version="4.*" />
+        <PackageReference Include="Photino.NET.Rs" Version="4.4.4-88b4d38" />
         <!-- PhotinoNETUtils brings its own dependencies, so they no longer have to be listed here. -->
         <PackageReference Include="securifybv.ShellLink" Version="0.1.*" />
         <PackageReference Include="QRCoder" Version="1.*" />
