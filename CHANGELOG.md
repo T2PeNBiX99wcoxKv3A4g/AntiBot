@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.8](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.7..v1.2.8) - 2026-12-03
+
+### 🐛 Bug Fixes
+
+- *(exit)* End the message loop when the main window closes - ([be7336a](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/be7336a401e40ed17914d9002ab8a7d2ea1765d2))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([d2e6415](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/d2e641507f02a058da0ccbf5b59f5a2ff9933956))
+
+
 ## [1.2.7](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.6..v1.2.7) - 2026-12-02
 
 ### ⚙️ Miscellaneous Tasks
