@@ -65,7 +65,7 @@
         <!-- Photino.NET.Rs is this fork's managed package; it carries the resource handler this app
              serves its page with. -->
         <PackageReference Include="Photino.NET.Rs" Version="4.*" />
-        <!-- The 4.4.6 packages carry native 0.5.4, which drops the title bar of a chromeless window. -->
+        <!-- The 4.4.8 packages carry native 0.5.6, which restores the window icon. -->
         <!-- PhotinoNETUtils brings its own dependencies, so they no longer have to be listed here. -->
         <PackageReference Include="securifybv.ShellLink" Version="0.1.*" />
         <PackageReference Include="QRCoder" Version="1.*" />
