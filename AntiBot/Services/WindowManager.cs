@@ -247,7 +247,13 @@ internal partial class WindowManager
     }
 
     /// <summary>Starts the message loop; blocks until the window is closed for good.</summary>
-    public void Run() => _mainWindow?.WaitForClose();
+    public void Run()
+    {
+        // The window is the application: the tray icon and any helper window must not keep the
+        // process resident once it is gone.
+        PhotinoApplication.Current.ShutdownMode = PhotinoShutdownMode.OnMainWindowClose;
+        _mainWindow?.WaitForClose();
+    }
 
     /// <summary>Shows the main window, restoring it first when it is hidden or minimised.</summary>
     public void ShowMainWindow(string? page = null)
