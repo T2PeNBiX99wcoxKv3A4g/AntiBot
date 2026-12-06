@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.11](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.10..v1.2.11) - 2026-12-06
+
+### ⚙️ Miscellaneous Tasks
+
+- Pin the Photino packages instead of floating them - ([8a88636](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/8a88636492236c39cfaa3d393495196493bcadc2))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([3584679](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/358467974b381084c12a9aa29757ae18bdf52360))
+
+
 ## [1.2.10](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.9..v1.2.10) - 2026-12-03
 
 ### Action
