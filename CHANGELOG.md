@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.13](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.12..v1.2.13) - 2026-12-12
+
+### 🐛 Bug Fixes
+
+- *(linux)* Show the tray icon once the window owns the toolkit - ([6ed4719](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/6ed4719b74772ec4580e7a86f421feb1f680109a))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([3fb1fca](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/3fb1fcab56b3dd0105624065fd4a635034ca83a8))
+
+
 ## [1.2.12](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.11..v1.2.12) - 2026-12-12
 
 ### Action
