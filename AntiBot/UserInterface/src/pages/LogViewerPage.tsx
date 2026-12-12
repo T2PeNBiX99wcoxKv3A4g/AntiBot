@@ -469,7 +469,7 @@ const Viewer = styled.section`
     overflow: hidden;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
-    background: rgba(9, 7, 16, 0.6);
+    background: var(--log-surface);
 `;
 
 const Row = styled.div<{ $level: string }>`
@@ -522,7 +522,7 @@ const Tag = styled.span<{ $level: string }>`
 `;
 
 const Message = styled.span<{ $level: string }>`
-    color: ${({$level}) => $level === "error" ? "#fecaca" : $level === "warning" ? "#fde68a" : "var(--text-secondary)"};
+    color: ${({$level}) => $level === "error" ? "var(--log-error-text)" : $level === "warning" ? "var(--log-warning-text)" : "var(--text-secondary)"};
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 

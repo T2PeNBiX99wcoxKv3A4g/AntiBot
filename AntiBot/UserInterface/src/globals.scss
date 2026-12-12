@@ -13,6 +13,12 @@ html {
   --bg-card-hover: rgba(34, 29, 56, 0.9);
   --bg-input: rgba(12, 10, 22, 0.7);
 
+  /* The log console is recessed from the page instead of being a card on it. */
+  --log-surface: rgba(9, 7, 16, 0.6);
+  /* A row's message text, tinted by its level. */
+  --log-error-text: #fecaca;
+  --log-warning-text: #fde68a;
+
   --text-primary: #f5f3ff;
   --text-secondary: #a9a2c4;
   --text-muted: #6f6885;
@@ -48,6 +54,10 @@ html[data-theme="light"] {
   --bg-card: rgba(255, 255, 255, 0.86);
   --bg-card-hover: rgba(238, 235, 250, 0.95);
   --bg-input: rgba(255, 255, 255, 0.92);
+
+  --log-surface: rgba(255, 255, 255, 0.92);
+  --log-error-text: #b91c1c;
+  --log-warning-text: #a16207;
 
   --text-primary: #1c1830;
   --text-secondary: #575070;
