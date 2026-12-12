@@ -140,23 +140,28 @@ internal static class Program
             manager.MainWindowCreated +=
                 [SuppressMessage("ReSharper", "AccessToDisposedClosure")]
                 () =>
+                {
                     singleInstance.StartServer(_ => manager.ShowMainWindow());
+
+                    // The tray icon is a toolkit object, so it is only built once the window owns the
+                    // toolkit. Asked for any earlier, the request is merely queued and the answer can
+                    // only say that nothing exists yet — which is the answer that closes the window for
+                    // real instead of hiding it.
+                    manager.CloseToTray = StartTray(manager.IconPath);
+                    Log.Information("Tray icon: {State}", manager.CloseToTray ? "shown" : "not available");
+
+                    // Starting hidden is only safe with a tray to come back from; when the platform has
+                    // none, the window is what the user gets instead of nothing at all.
+                    if (manager is { CloseToTray: false, ShowMainWindowOnStartup: false })
+                    {
+                        Log.Information("Starting hidden was asked for, but there is no tray; showing the window");
+                        manager.ShowWithNoTray();
+                    }
+                };
 
             // The window is created last: the services above answer the page's first calls, so it must
             // not be asked for them before they exist.
             manager.CreateMainWindow();
-
-            // Closing only hides the window when there is really something to restore it from.
-            manager.CloseToTray = StartTray(manager.IconPath);
-            Log.Information("Tray icon: {State}", manager.CloseToTray ? "shown" : "not available");
-
-            // Starting hidden is only safe with a tray to come back from; when the platform has none,
-            // the window is what the user gets instead of nothing at all.
-            if (manager is { CloseToTray: false, ShowMainWindowOnStartup: false })
-            {
-                Log.Information("Starting hidden was asked for, but there is no tray; showing the window");
-                manager.ShowWithNoTray();
-            }
 
             VrchatLogService.Instance.Start();
 
@@ -183,8 +188,11 @@ internal static class Program
     ///     hides it when there is really something to restore it from.
     /// </summary>
     /// <remarks>
-    ///     The icon reports through the window's message queue, so it is created after the window is.
-    ///     A primary click shows the window; the menu is what the other button opens.
+    ///     The icon is native, so it is shown on the thread that owns the window: it reports clicks
+    ///     through that window's message queue. Call it once that window exists — a request made
+    ///     while the toolkit is still starting is only queued, and its answer says the icon is not
+    ///     there yet. The answer can be kept because the icon is built exactly once and never
+    ///     changes afterwards, so the state it reports is the state the close handler will see.
     /// </remarks>
     private static bool StartTray(string? iconPath)
     {

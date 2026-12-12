@@ -206,6 +206,10 @@ internal partial class WindowManager
                 _ = Task.Delay(TimeSpan.FromMinutes(5)).ContinueWith(_ => HideWhenRendered());
             }
 
+            // Raised before the start-up show request is read, so a handler that finds no tray can
+            // still decide that this window is the way in.
+            MainWindowCreated?.Invoke();
+
             // The window was created for a tray this desktop does not have, so it is shown here instead:
             // the handle exists now, which is what the earlier request could not wait for.
             if (_showOnCreate)
@@ -213,8 +217,6 @@ internal partial class WindowManager
                 _showOnCreate = false;
                 Show(window);
             }
-
-            MainWindowCreated?.Invoke();
         });
 
         _webViewRecovery = WebViewRecovery.Attach(window, AppUrl);
