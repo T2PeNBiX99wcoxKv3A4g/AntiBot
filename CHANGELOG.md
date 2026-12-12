@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.14](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.13..v1.2.14) - 2026-12-12
+
+### 🐛 Bug Fixes
+
+- *(ui)* Theme the log viewer console surface - ([85a20ec](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/85a20ecf77012f6d6b5827611f707adbdd8fce5a))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([89ccde9](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/89ccde9e71b20e887fd70b3eb2bfafe0dad1ab46))
+
+
 ## [1.2.13](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.12..v1.2.13) - 2026-12-12
 
 ### 🐛 Bug Fixes
