@@ -49,12 +49,11 @@ export function TitleBar() {
     );
 }
 
-const Bar = styled.header`
+const Bar = styled.header.attrs({className: "glass glass--strong"})`
     display: flex;
     align-items: stretch;
     height: 38px;
     flex-shrink: 0;
-    background: var(--chrome-bg);
     border-bottom: 1px solid var(--border-color);
     user-select: none;
     -webkit-user-select: none;
@@ -105,7 +104,7 @@ const ControlButton = styled.button`
     }
 
     &:hover {
-        background: rgba(167, 139, 250, 0.14);
+        background: var(--accent-wash-hover);
         color: var(--text-primary);
     }
 
@@ -117,7 +116,7 @@ const ControlButton = styled.button`
 
 const CloseButton = styled(ControlButton)`
     &:hover {
-        background: #e81123;
-        color: #fff;
+        background: var(--window-close);
+        color: var(--text-on-accent);
     }
 `;

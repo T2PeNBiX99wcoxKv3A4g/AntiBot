@@ -202,34 +202,38 @@ export function ContextMenu() {
             {menu && (
                 <Menu style={{left: menu.x, top: menu.y}}>
                     {menu.selection && (
-                        <Item onClick={() => void copy(menu.selection)} type="button">
+                        <button className="menu-item" onClick={() => void copy(menu.selection)} type="button">
                             {t("copy")}
-                        </Item>
+                        </button>
                     )}
                     {menu.selectable && (
-                        <Item onClick={() => selectAll(menu.selectable!)} type="button">
+                        <button className="menu-item" onClick={() => selectAll(menu.selectable!)} type="button">
                             {t("select_all")}
-                        </Item>
+                        </button>
                     )}
                     {menu.userId && (
-                        <Item onClick={() => void copy(menu.userId!)} type="button">
+                        <button className="menu-item" onClick={() => void copy(menu.userId!)} type="button">
                             {t("copy_id")}
-                        </Item>
+                        </button>
                     )}
                     {menu.userId && (
-                        <Item onClick={() => void copy(`https://vrchat.com/home/user/${menu.userId}`)} type="button">
+                        <button className="menu-item"
+                                onClick={() => void copy(`https://vrchat.com/home/user/${menu.userId}`)}
+                                type="button">
                             {t("copy_profile_url")}
-                        </Item>
+                        </button>
                     )}
                     {menu.userId && (
-                        <Item onClick={() => void toggleWhitelist(menu.userId!, !whitelisted)} type="button">
+                        <button className="menu-item"
+                                onClick={() => void toggleWhitelist(menu.userId!, !whitelisted)}
+                                type="button">
                             {whitelisted ? t("remove_from_whitelist") : t("add_to_whitelist")}
-                        </Item>
+                        </button>
                     )}
                     {menu.editable && (
-                        <Item onClick={() => void paste(menu.editable!)} type="button">
+                        <button className="menu-item" onClick={() => void paste(menu.editable!)} type="button">
                             {t("paste")}
-                        </Item>
+                        </button>
                     )}
                 </Menu>
             )}
@@ -238,36 +242,10 @@ export function ContextMenu() {
     );
 }
 
-const Menu = styled.div`
+const Menu = styled.div.attrs({className: "menu menu--blurred"})`
     position: fixed;
     z-index: 4000;
     min-width: 210px;
-    padding: 4px;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    background: var(--bg-card);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(16px);
-`;
-
-const Item = styled.button`
-    display: block;
-    width: 100%;
-    padding: 8px 10px;
-    border: none;
-    border-radius: 7px;
-    background: none;
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: 12px;
-    text-align: left;
-    cursor: pointer;
-    transition: background 120ms ease, color 120ms ease;
-
-    &:hover {
-        background: rgba(167, 139, 250, 0.16);
-        color: var(--text-primary);
-    }
 `;
 
 const Toast = styled.div`
@@ -277,10 +255,10 @@ const Toast = styled.div`
     z-index: 4001;
     transform: translateX(-50%);
     padding: 8px 14px;
-    border: 1px solid rgba(74, 222, 128, 0.3);
-    border-radius: 999px;
+    border: 1px solid var(--success-line);
+    border-radius: var(--radius-pill);
     background: rgba(20, 83, 45, 0.95);
-    color: #86efac;
+    color: var(--success-soft);
     font-size: 11px;
     pointer-events: none;
 `;

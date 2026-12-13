@@ -81,9 +81,9 @@ export function OperationsPage() {
     };
 
     return (
-        <Page>
+        <div className="page">
             <Card>
-                <Head>
+                <div className="card-head">
                     <div>
                         <h2>{t("operation_history")}</h2>
                         <p>{t("every_block_chat_box_mute_and_avatar_interaction_change_as_it_happened")}</p>
@@ -100,13 +100,13 @@ export function OperationsPage() {
                             {confirming ? t("confirm_clear") : t("clear_history")}
                         </ClearButton>
                     </HeadActions>
-                </Head>
+                </div>
 
                 {notice && <Notice $ok={notice.ok}>{notice.text}</Notice>}
 
-                <List>
+                <div className="scroll-y">
                     {entries.length === 0 ? (
-                        <Empty>{t("anti_bot_has_not_taken_an_automatic_action_yet")}</Empty>
+                        <p className="empty empty--compact">{t("anti_bot_has_not_taken_an_automatic_action_yet")}</p>
                     ) : entries.map((entry) => (
                         <Item data-user-id={entry.userId || undefined} key={entry.id} onClick={() => openUser(entry)}>
                             <Avatar $src={entry.avatarUrl}/>
@@ -142,11 +142,11 @@ export function OperationsPage() {
                             </Actions>
                         </Item>
                     ))}
-                </List>
+                </div>
             </Card>
 
             {selected && <PlayerDialog user={selected} now={Date.now()} onClose={() => setSelected(null)}/>}
-        </Page>
+        </div>
     );
 }
 
@@ -208,54 +208,23 @@ function kindColor(kind: string): string {
         case "avatarInteractionOn":
         case "chatBoxShown":
         case "undoReject":
-            return "#4ade80";
+            return "var(--success)";
         default:
-            return "#fb7185";
+            return "var(--danger)";
     }
 }
 
-const Page = styled.div`
+const Card = styled.div.attrs({className: "card card--static"})`
     display: flex;
     flex: 1;
     flex-direction: column;
     min-height: 0;
+    padding: 0;
 `;
 
-const Card = styled.div`
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
-`;
-
-const Head = styled.div`
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border-color);
-
-    h2 {
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    p {
-        margin-top: 2px;
-        font-size: 11px;
-        color: var(--text-secondary);
-    }
-`;
-
-const Count = styled.span`
+const Count = styled.span.attrs({className: "caption caption--mono"})`
     flex-shrink: 0;
-    font-family: var(--font-mono);
     font-size: 9.5px;
-    color: var(--text-muted);
 `;
 
 const HeadActions = styled.div`
@@ -265,42 +234,20 @@ const HeadActions = styled.div`
     flex-shrink: 0;
 `;
 
-const ClearButton = styled.button<{ $confirming: boolean }>`
+/** Clearing everything is destructive, so the first press only arms it. */
+const ClearButton = styled.button.attrs<{ $confirming: boolean }>((props) => ({
+    className: props.$confirming ? "btn btn--danger is-armed" : "btn btn--ghost",
+}))`
     padding: 5px 10px;
-    border: 1px solid ${({$confirming}) => $confirming ? "rgba(251, 113, 133, 0.6)" : "var(--border-color)"};
-    border-radius: var(--radius-sm);
-    background: ${({$confirming}) => $confirming ? "rgba(251, 113, 133, 0.12)" : "transparent"};
-    color: ${({$confirming}) => $confirming ? "#fb7185" : "var(--text-secondary)"};
-    font: inherit;
     font-size: 10px;
-    white-space: nowrap;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        border-color: var(--border-color-hover);
-        color: var(--text-primary);
-    }
-
-    &:disabled {
-        opacity: 0.45;
-        cursor: default;
-    }
 `;
 
-const Notice = styled.div<{ $ok: boolean }>`
+const Notice = styled.div.attrs<{ $ok: boolean }>((props) => ({
+    className: props.$ok ? "banner banner--success" : "banner banner--danger",
+}))`
     margin: 10px 16px 0;
     padding: 8px 12px;
-    border: 1px solid ${({$ok}) => $ok ? "rgba(74, 222, 128, 0.45)" : "rgba(251, 113, 133, 0.45)"};
     border-radius: var(--radius-sm);
-    background: ${({$ok}) => $ok ? "rgba(74, 222, 128, 0.1)" : "rgba(251, 113, 133, 0.1)"};
-    color: ${({$ok}) => $ok ? "#4ade80" : "#fb7185"};
-    font-size: 11px;
-`;
-
-const List = styled.div`
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
 `;
 
 const Item = styled.div`
@@ -317,29 +264,16 @@ const Item = styled.div`
     }
 
     &:hover {
-        background: rgba(167, 139, 250, 0.06);
+        background: var(--accent-faint);
     }
 `;
 
-const Avatar = styled.span<{ $src?: string }>`
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--bg-primary) center / cover no-repeat;
+const Avatar = styled.span.attrs<{ $src?: string }>(() => ({className: "avatar avatar--sm"}))`
     background-image: ${({$src}) => $src ? `url("${$src}")` : "none"};
-    box-shadow: inset 0 0 0 1px var(--border-color);
-    color: var(--text-muted);
-    font-size: 10px;
-    font-weight: 600;
 `;
 
-const Time = styled.span`
-    font-family: var(--font-mono);
+const Time = styled.span.attrs({className: "caption caption--mono"})`
     font-size: 9.5px;
-    color: var(--text-muted);
     white-space: nowrap;
 `;
 
@@ -349,20 +283,12 @@ const Kind = styled.span<{ $kind: string }>`
     white-space: nowrap;
 `;
 
-const Who = styled.span`
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+const Who = styled.span.attrs({className: "truncate"})`
     font-size: 11.5px;
 `;
 
-const Detail = styled.span`
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-family: var(--font-mono);
+const Detail = styled.span.attrs({className: "caption caption--mono truncate"})`
     font-size: 9.5px;
-    color: var(--text-muted);
 `;
 
 const Actions = styled.div`
@@ -371,51 +297,13 @@ const Actions = styled.div`
     gap: 6px;
 `;
 
-const UndoButton = styled.button`
+const UndoButton = styled.button.attrs({className: "btn btn--danger"})`
     padding: 3px 8px;
-    border: 1px solid rgba(251, 113, 133, 0.45);
-    border-radius: var(--radius-sm);
-    background: rgba(251, 113, 133, 0.1);
-    color: #fb7185;
-    font: inherit;
     font-size: 9.5px;
-    white-space: nowrap;
-    cursor: pointer;
-
-    &:hover {
-        background: rgba(251, 113, 133, 0.2);
-    }
 `;
 
-const ProfileButton = styled.button`
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+const ProfileButton = styled.button.attrs({className: "btn btn--ghost"})`
     gap: 5px;
     padding: 3px 7px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-secondary);
-    font: inherit;
     font-size: 9.5px;
-    white-space: nowrap;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        border-color: var(--border-color-hover);
-        color: var(--text-primary);
-    }
-
-    &:disabled {
-        opacity: 0.4;
-        cursor: default;
-    }
-`;
-
-const Empty = styled.p`
-    padding: 26px 16px;
-    text-align: center;
-    font-size: 11.5px;
-    color: var(--text-muted);
 `;

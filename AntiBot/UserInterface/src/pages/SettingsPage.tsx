@@ -497,7 +497,7 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
 
                     <Card>
                         <Field>
-                            <Label>{t("language")}</Label>
+                            <span className="label">{t("language")}</span>
                             <Dropdown
                                 onChange={(value) => void changeLanguage(value)}
                                 options={[
@@ -522,7 +522,7 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
 
                     <Card>
                         <Field>
-                            <Label>{t("theme")}</Label>
+                            <span className="label">{t("theme")}</span>
                             <Dropdown
                                 onChange={(value) => changeTheme(value as ThemeMode)}
                                 options={[
@@ -571,7 +571,7 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
 
                     <Card>
                         <Field>
-                            <Label>{t("vr_chat_log_folder")}</Label>
+                            <span className="label">{t("vr_chat_log_folder")}</span>
                             <Row>
                                 <Input
                                     aria-label={t("vr_chat_log_folder")}
@@ -612,7 +612,7 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
 
                     <Card>
                         <Field>
-                            <Label>{t("api_endpoints")}</Label>
+                            <span className="label">{t("api_endpoints")}</span>
                             <Hint>
                                 {t("tried_in_order_the_first_name_wins_each_is_called_as")}
                                 <code> ?fileId=file_…</code> {t("and_must_answer_with_json_containing_a")}
@@ -621,7 +621,7 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
 
                             <Providers>
                                 {providers.length === 0 &&
-                                    <EmptyHint>{t("no_endpoint_avatar_names_stay_unknown")}</EmptyHint>}
+                                    <span className="caption">{t("no_endpoint_avatar_names_stay_unknown")}</span>}
                                 {providers.map((provider, index) => (
                                     <Row key={`${provider}-${index}`}>
                                         <Input
@@ -669,7 +669,7 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
 
                     <Card>
                         <Field>
-                            <Label>{t("osc_port")}</Label>
+                            <span className="label">{t("osc_port")}</span>
                             <Row>
                                 <Input
                                     aria-label={t("osc_port")}
@@ -714,7 +714,7 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
 
                     <Card>
                         <Field>
-                            <Label>{t("threat_threshold")}</Label>
+                            <span className="label">{t("threat_threshold")}</span>
                             <Row>
                                 <ThresholdInput
                                     min={0}
@@ -787,7 +787,7 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
                                 title={t("switch_avatar_osc")}
                             />
                             <ToggleField>
-                                <Label>{t("safe_avatar_id")}</Label>
+                                <span className="label">{t("safe_avatar_id")}</span>
                                 <SecretInput
                                     disabled={!autoSafeAvatar}
                                     onBlur={() => void persist()}
@@ -839,7 +839,7 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
 
                     <Card>
                         <Field>
-                            <Label>{t("add_a_user")}</Label>
+                            <span className="label">{t("add_a_user")}</span>
                             <Row>
                                 <Input
                                     aria-label={t("whitelisted_user_id")}
@@ -859,7 +859,7 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
                         </Field>
 
                         <WhitelistList>
-                            {whitelist.length === 0 && <EmptyHint>{t("nobody_is_whitelisted")}</EmptyHint>}
+                            {whitelist.length === 0 && <span className="caption">{t("nobody_is_whitelisted")}</span>}
                             {whitelist.map((id) => {
                                 const person = people.find((item) => item.userId === id);
                                 return (
@@ -892,7 +892,7 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
 
                     <Card>
                         <Field>
-                            <Label>{t("version")}</Label>
+                            <span className="label">{t("version")}</span>
                             <Value $mono>{info ? `v${info.version} · ${info.platform}` : t("browser_preview")}</Value>
                             <Hint>{t("read_from_the_executable_the_interface_is_running_in")}</Hint>
                         </Field>
@@ -926,7 +926,7 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
 
                         {info?.logDirectory && (
                             <Field>
-                                <Label>{t("log_files_are_written_to")}</Label>
+                                <span className="label">{t("log_files_are_written_to")}</span>
                                 <Value $mono>{info.logDirectory}</Value>
                             </Field>
                         )}
@@ -996,7 +996,7 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
                             </div>
                         </UpdateHead>
 
-                        <ChangelogTitle>{t("changelog")}</ChangelogTitle>
+                        <span className="label">{t("changelog")}</span>
                         <Changelog>
                             {updateDialog.changelog
                                 ? <Markdown source={updateDialog.changelog}/>
@@ -1010,9 +1010,9 @@ export function SettingsPage({info, onShowNotice}: SettingsPageProps) {
                             <span>{updateSizeLabel(updateDialog)}</span>
                         </ProgressRow>
 
-                        <UpdateBar>
+                        <div className="progress">
                             <UpdateFill $percent={Math.max(0, Math.min(100, updateDialog.percent))}/>
-                        </UpdateBar>
+                        </div>
 
                         {updateDialog.error && <ErrorText>{updateDialog.error}</ErrorText>}
 
@@ -1141,27 +1141,15 @@ const SettingsNav = styled.nav`
     }
 `;
 
-const NavItem = styled.button<{ $active: boolean }>`
-    width: 100%;
-    overflow: hidden;
+const NavItem = styled.button.attrs<{ $active: boolean }>((props) => ({
+    className: props.$active ? "nav-item is-active" : "nav-item",
+}))`
     padding: 6px 9px;
-    border: 0;
-    border-radius: 7px;
-    background: ${({$active}) => $active ? "rgba(167, 139, 250, 0.16)" : "transparent"};
-    color: ${({$active}) => $active ? "var(--text-primary)" : "var(--text-muted)"};
-    font: inherit;
     font-size: 10.5px;
-    font-weight: ${({$active}) => $active ? "600" : "500"};
+    font-weight: 500;
     line-height: 1.35;
-    text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    cursor: pointer;
-
-    &:hover {
-        background: var(--bg-card-hover);
-        color: var(--text-primary);
-    }
+    /* The jump list is dimmer than the sidebar's tabs; the shared active and hover states still win. */
+    color: var(--text-muted);
 `;
 
 const Stack = styled.div`
@@ -1186,15 +1174,8 @@ const SectionHeader = styled.div`
     }
 `;
 
-const Card = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 18px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
-`;
+/** The shared card look, plus the column stack the settings groups are laid out in. */
+const Card = styled.div.attrs({className: "card card--stack card--static"})``;
 
 const Field = styled.div`
     display: flex;
@@ -1214,39 +1195,9 @@ const Providers = styled.div`
     gap: 6px;
 `;
 
-const EmptyHint = styled.span`
-    font-size: 11px;
-    color: var(--text-muted);
-`;
-
-const Input = styled.input`
+const Input = styled.input.attrs({className: "input input--mono"})`
     flex: 1;
-    min-width: 0;
-    padding: 8px 10px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-input);
-    color: var(--text-primary);
-    font: inherit;
-    font-family: var(--font-mono);
     font-size: 11px;
-
-    &::placeholder {
-        color: var(--text-muted);
-    }
-
-    &:focus {
-        outline: none;
-        border-color: var(--border-color-hover);
-    }
-`;
-
-const Label = styled.span`
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-muted);
 `;
 
 /** Keeps the reveal button over the field, so the id is hidden until it is asked for. */
@@ -1260,26 +1211,11 @@ const SecretWrap = styled.div`
     }
 `;
 
-const Reveal = styled.button`
+const Reveal = styled.button.attrs({className: "btn btn--icon"})`
     position: absolute;
     top: 50%;
     right: 6px;
     transform: translateY(-50%);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-
-    &:hover {
-        background: var(--bg-card-hover);
-        color: var(--text-primary);
-    }
 `;
 
 const Value = styled.span<{ $mono?: boolean }>`
@@ -1305,29 +1241,8 @@ const Actions = styled.div`
     gap: 8px;
 `;
 
-const Button = styled.button`
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 8px 12px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-input);
-    color: var(--text-secondary);
-    font: inherit;
+const Button = styled.button.attrs({className: "btn btn--ghost"})`
     font-size: 11px;
-    white-space: nowrap;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        border-color: var(--border-color-hover);
-        color: var(--text-primary);
-    }
-
-    &:disabled {
-        opacity: 0.4;
-        cursor: default;
-    }
 `;
 
 const ErrorText = styled.span`
@@ -1341,29 +1256,16 @@ const UpdateAvailable = styled.span`
     color: var(--accent-primary);
 `;
 
-const UpdateOverlay = styled.div`
-    position: fixed;
-    inset: 0;
+/** The updater's own overlay, above every other one, because it must not be dismissed by them. */
+const UpdateOverlay = styled.div.attrs({className: "overlay"})`
     z-index: 200;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: rgba(4, 3, 10, 0.72);
-    backdrop-filter: blur(6px);
 `;
 
-const UpdatePanel = styled.div`
-    display: flex;
-    flex-direction: column;
+const UpdatePanel = styled.div.attrs({className: "card card--stack card--static"})`
     gap: 12px;
     width: min(760px, 94vw);
     max-height: 88vh;
-    padding: 20px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    box-shadow: var(--elev-4);
 `;
 
 const UpdateHead = styled.div`
@@ -1388,23 +1290,13 @@ const UpdateHead = styled.div`
     }
 `;
 
-const ChangelogTitle = styled.span`
-    font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-`;
-
-const Changelog = styled.div`
+/** The rendered changelog is a recessed pane inside the dialog, so it is a flat card. */
+const Changelog = styled.div.attrs({className: "card--flat card--static"})`
     min-height: 130px;
     max-height: 42vh;
     margin: 0;
     padding: 12px 14px;
     overflow: auto;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-primary);
     color: var(--text-secondary);
     font-size: 11.5px;
     line-height: 1.6;
@@ -1457,7 +1349,7 @@ const Changelog = styled.div`
 
     code {
         padding: 1px 4px;
-        border-radius: 4px;
+        border-radius: var(--radius-xs);
         background: var(--bg-input);
         font-family: var(--font-mono);
         font-size: 10.5px;
@@ -1517,19 +1409,8 @@ const ProgressRow = styled.div`
     color: var(--text-secondary);
 `;
 
-const UpdateBar = styled.div`
-    height: 8px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
-`;
-
-const UpdateFill = styled.div<{ $percent: number }>`
+const UpdateFill = styled.div.attrs<{ $percent: number }>(() => ({className: "progress__fill"}))`
     width: ${({$percent}) => `${$percent}%`};
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, rgba(167, 139, 250, 0.7), var(--accent-primary));
-    transition: width 180ms ease;
 `;
 
 const UpdateActions = styled.div`
@@ -1545,62 +1426,26 @@ const ResetRow = styled.div`
 `;
 
 /** Destructive, so the first press only arms it; the second one resets everything. */
-const ResetButton = styled.button<{ $confirming: boolean }>`
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
+const ResetButton = styled.button.attrs<{ $confirming: boolean }>((props) => ({
+    className: props.$confirming ? "btn btn--danger is-armed" : "btn btn--ghost",
+}))`
     padding: 7px 11px;
-    border: 1px solid ${({$confirming}) => $confirming ? "rgba(251, 113, 133, 0.6)" : "var(--border-color)"};
-    border-radius: var(--radius-sm);
-    background: ${({$confirming}) => $confirming ? "rgba(251, 113, 133, 0.12)" : "transparent"};
-    color: ${({$confirming}) => $confirming ? "#fb7185" : "var(--text-secondary)"};
-    font: inherit;
     font-size: 10.5px;
-    white-space: nowrap;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        border-color: var(--border-color-hover);
-        color: var(--text-primary);
-    }
-
-    &:disabled {
-        opacity: 0.45;
-        cursor: default;
-    }
 `;
 
 const ResetDone = styled.span`
-    color: #4ade80;
+    color: var(--success);
     font-size: 10.5px;
 `;
 
 /** A quiet line at the very bottom that opens the notices page. */
-const FooterLink = styled.button`
+const FooterLink = styled.button.attrs({className: "link-button link-button--muted"})`
     align-self: flex-start;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--text-muted);
     font-size: 10.5px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-
-    &:hover {
-        color: var(--text-secondary);
-    }
 `;
 
-const ThresholdInput = styled.input`
+const ThresholdInput = styled.input.attrs({className: "input input--mono"})`
     width: 120px;
-    padding: 7px 10px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-input);
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 12px;
 `;
 
 const ToggleRow = styled.div`
@@ -1630,14 +1475,14 @@ const WhitelistRow = styled.div`
     padding: 6px 8px;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--veil);
 `;
 
 const WhitelistAvatar = styled.span<{ $src?: string }>`
     width: 30px;
     height: 30px;
     flex-shrink: 0;
-    border-radius: 50%;
+    border-radius: var(--radius-pill);
     background: var(--bg-primary) center / cover no-repeat;
     background-image: ${({$src}) => $src ? `url("${$src}")` : "none"};
     box-shadow: inset 0 0 0 1px var(--border-color);

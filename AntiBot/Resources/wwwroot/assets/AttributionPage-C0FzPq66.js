@@ -1,4 +1,4 @@
-import{a as e,i as t,n,r,t as i}from"./index-Cc4mV9FB.js";var a=e(t(),1),o=[{name:`@fontsource/inter`,version:`5.3.0`,license:`OFL-1.1`,text:`Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+import{a as e,i as t,n,r,t as i}from"./index-Ckv-fvIY.js";var a=e(t(),1),o=[{name:`@fontsource/inter`,version:`5.3.0`,license:`OFL-1.1`,text:`Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
@@ -4801,7 +4801,7 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.`}],s=r();function c(){let[e,t]=(0,a.useState)(o[0]);return(0,s.jsxs)(l,{children:[(0,s.jsx)(u,{children:o.map(n=>(0,s.jsxs)(d,{$active:n.name===e.name,onClick:()=>t(n),type:`button`,children:[(0,s.jsx)(`strong`,{children:n.name}),(0,s.jsx)(`span`,{children:[n.version,n.license].filter(Boolean).join(` · `)})]},`${n.name}@${n.version}`))}),(0,s.jsxs)(f,{children:[(0,s.jsxs)(p,{children:[(0,s.jsx)(`strong`,{children:e.name}),(0,s.jsx)(`span`,{children:[e.version,e.license].filter(Boolean).join(` · `)})]}),(0,s.jsx)(m,{children:e.text})]})]})}var l=i.div`
+SOFTWARE.`}],s=r();function c(){let[e,t]=(0,a.useState)(o[0]);return(0,s.jsxs)(l,{children:[(0,s.jsx)(u,{children:o.map(n=>(0,s.jsxs)(d,{$active:n.name===e.name,onClick:()=>t(n),type:`button`,children:[(0,s.jsx)(`strong`,{className:`truncate`,children:n.name}),(0,s.jsx)(`span`,{className:`truncate`,children:[n.version,n.license].filter(Boolean).join(` · `)})]},`${n.name}@${n.version}`))}),(0,s.jsxs)(f,{children:[(0,s.jsxs)(p,{children:[(0,s.jsx)(`strong`,{children:e.name}),(0,s.jsx)(`span`,{children:[e.version,e.license].filter(Boolean).join(` · `)})]}),(0,s.jsx)(m,{children:e.text})]})]})}var l=i.div`
     display: grid;
     grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.6fr);
     gap: 12px;
@@ -4817,38 +4817,27 @@ SOFTWARE.`}],s=r();function c(){let[e,t]=(0,a.useState)(o[0]);return(0,s.jsxs)(l
     border: 1px solid var(--border-color);
     border-radius: var(--radius-sm);
     background: var(--bg-input);
-`,d=i.button`
+`,d=i.button.attrs(e=>({className:e.$active?`row is-selected`:`row`}))`
     display: flex;
     flex-direction: column;
     gap: 1px;
     padding: 6px 8px;
     border: 1px solid transparent;
-    border-radius: 6px;
-    background: ${({$active:e})=>e?`rgba(167, 139, 250, 0.14)`:`transparent`};
+    border-radius: var(--radius-sm);
     color: var(--text-primary);
     font: inherit;
     text-align: left;
     cursor: pointer;
 
     strong {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
         font-size: 11px;
         font-weight: 600;
     }
 
     span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
         font-family: var(--font-mono);
         font-size: 9px;
         color: var(--text-muted);
-    }
-
-    &:hover {
-        background: var(--bg-card-hover);
     }
 `,f=i.div`
     display: flex;
@@ -4888,29 +4877,16 @@ SOFTWARE.`}],s=r();function c(){let[e,t]=(0,a.useState)(o[0]);return(0,s.jsxs)(l
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     user-select: text;
-`;function h({onClose:e}){let t=n();return(0,s.jsx)(g,{onClick:e,children:(0,s.jsxs)(_,{onClick:e=>e.stopPropagation(),children:[(0,s.jsxs)(v,{children:[(0,s.jsx)(`h2`,{children:t(`open_source_attribution`)}),(0,s.jsx)(y,{onClick:e,title:t(`close`),type:`button`,children:`×`})]}),(0,s.jsx)(b,{children:t(`open_source_licenses_for_the_libraries_anti_bot_uses`)}),(0,s.jsx)(c,{})]})})}var g=i.div`
-    position: fixed;
-    inset: 0;
+`;function h({onClose:e}){let t=n();return(0,s.jsx)(g,{onClick:e,children:(0,s.jsxs)(_,{onClick:e=>e.stopPropagation(),children:[(0,s.jsxs)(v,{children:[(0,s.jsx)(`h2`,{children:t(`open_source_attribution`)}),(0,s.jsx)(y,{onClick:e,title:t(`close`),type:`button`,children:`×`})]}),(0,s.jsx)(`p`,{className:`caption`,children:t(`open_source_licenses_for_the_libraries_anti_bot_uses`)}),(0,s.jsx)(c,{})]})})}var g=i.div.attrs({className:`overlay`})`
+    /* It opens over the settings page, which keeps its own layers below this one. */
     z-index: 40;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: rgba(6, 4, 12, 0.72);
-    backdrop-filter: blur(3px);
-`,_=i.div`
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+`,_=i.div.attrs({className:`card card--static card--stack`})`
     width: 100%;
     max-width: 1100px;
     height: min(80vh, 760px);
     max-height: 100%;
-    padding: 20px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    gap: 12px;
+    box-shadow: var(--elev-3);
 `,v=i.header`
     display: flex;
     align-items: center;
@@ -4921,23 +4897,10 @@ SOFTWARE.`}],s=r();function c(){let[e,t]=(0,a.useState)(o[0]);return(0,s.jsxs)(l
         font-size: 15px;
         font-weight: 600;
     }
-`,y=i.button`
+`,y=i.button.attrs({className:`btn btn--icon`})`
     width: 26px;
     height: 26px;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--text-muted);
+    border-radius: var(--radius-pill);
     font-size: 18px;
     line-height: 1;
-    cursor: pointer;
-
-    &:hover {
-        background: var(--bg-card-hover);
-        color: var(--text-primary);
-    }
-`,b=i.p`
-    font-size: 11px;
-    line-height: 1.5;
-    color: var(--text-muted);
 `;export{h as AttributionPage};

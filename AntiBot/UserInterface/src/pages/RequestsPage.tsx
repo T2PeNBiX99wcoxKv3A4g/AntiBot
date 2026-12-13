@@ -61,19 +61,19 @@ export function RequestsPage({signedIn, onSignIn}: { signedIn: boolean; onSignIn
     };
 
     return (
-        <Page>
+        <div className="page">
             {!signedIn && (
-                <Notice>
-                    <NoticeText>
+                <div className="banner banner--warning">
+                    <div className="banner__text">
                         <strong>{t("not_signed_in")}</strong>
                         <span>{t("sign_in_to_record_the_friend_requests_vr_chat_receives")}</span>
-                    </NoticeText>
-                    <NoticeButton onClick={onSignIn} type="button">{t("sign_in")}</NoticeButton>
-                </Notice>
+                    </div>
+                    <button className="banner__action" onClick={onSignIn} type="button">{t("sign_in")}</button>
+                </div>
             )}
 
             <Card>
-                <CardHead>
+                <div className="card-head">
                     <div>
                         <h2>{t("friend_requests")}</h2>
                         <p>
@@ -87,17 +87,17 @@ export function RequestsPage({signedIn, onSignIn}: { signedIn: boolean; onSignIn
                     </div>
                     <CardActions>
                         <Legend>{t("faded_rows_are_no_longer_pending")}</Legend>
-                        <ClearButton
-                            $confirming={confirming}
+                        <button
+                            className={`btn btn--sm ${confirming ? "btn--danger is-armed" : "btn--ghost"}`}
                             disabled={requests.length === 0}
                             onBlur={() => setConfirming(false)}
                             onClick={clear}
                             type="button"
                         >
                             {confirming ? t("confirm_clear") : t("clear_history")}
-                        </ClearButton>
+                        </button>
                     </CardActions>
-                </CardHead>
+                </div>
 
                 <ListHeader>
                     <span/>
@@ -109,22 +109,25 @@ export function RequestsPage({signedIn, onSignIn}: { signedIn: boolean; onSignIn
                     <span>{t("received")}</span>
                 </ListHeader>
 
-                <Rows>
+                <div className="scroll-y">
                     {requests.length === 0 ? (
-                        <Empty>{t("no_friend_requests_recorded_yet")}</Empty>
+                        <p className="empty empty--compact">{t("no_friend_requests_recorded_yet")}</p>
                     ) : groupByDay(requests, t, locale).map((group) => (
                         <section key={group.day}>
                             <Day>{group.day}</Day>
                             {group.items.map((request) => (
                                 <UserRow
-                                    badge={request.rejected ? <Rejected>{t("rejected")}</Rejected> : undefined}
+                                    badge={request.rejected
+                                        ? <span className="badge badge--danger">{t("rejected")}</span>
+                                        : undefined}
                                     dim={!request.active}
                                     key={request.id}
                                     now={request.firstSeen}
                                     onSelect={setSelected}
                                     timeLabel={timeLabel(request.firstSeen, locale)}
                                     trailing={request.rejected ? (
-                                        <UndoButton
+                                        <button
+                                            className="btn btn--ghost btn--xs"
                                             onClick={(event) => {
                                                 event.stopPropagation();
                                                 undo(request);
@@ -132,18 +135,18 @@ export function RequestsPage({signedIn, onSignIn}: { signedIn: boolean; onSignIn
                                             type="button"
                                         >
                                             {t("undo")}
-                                        </UndoButton>
+                                        </button>
                                     ) : undefined}
                                     user={request.user}
                                 />
                             ))}
                         </section>
                     ))}
-                </Rows>
+                </div>
             </Card>
 
             {selected && <PlayerDialog user={selected} now={Date.now()} onClose={() => setSelected(null)}/>}
-        </Page>
+        </div>
     );
 }
 
@@ -176,87 +179,11 @@ function timeLabel(ms: number, locale: string): string {
     return new Date(ms).toLocaleTimeString(locale, {hour: "2-digit", minute: "2-digit"});
 }
 
-const Page = styled.div`
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 14px;
-    min-height: 0;
-`;
-
-const Notice = styled.div`
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 14px;
-    border: 1px solid rgba(251, 191, 36, 0.35);
-    border-radius: var(--radius-md);
-    background: rgba(251, 191, 36, 0.08);
-`;
-
-const NoticeText = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-
-    strong {
-        font-size: 12px;
-        color: #fbbf24;
-    }
-
-    span {
-        font-size: 11px;
-        line-height: 1.5;
-        color: var(--text-secondary);
-    }
-`;
-
-const NoticeButton = styled.button`
-    flex-shrink: 0;
-    padding: 7px 12px;
-    border: 1px solid rgba(251, 191, 36, 0.45);
-    border-radius: var(--radius-sm);
-    background: rgba(251, 191, 36, 0.12);
-    color: #fbbf24;
-    font: inherit;
-    font-size: 11px;
-    cursor: pointer;
-
-    &:hover {
-        background: rgba(251, 191, 36, 0.2);
-    }
-`;
-
-const Card = styled.div`
+const Card = styled.div.attrs({className: "card card--flush card--static"})`
     display: flex;
     flex: 1;
     flex-direction: column;
     min-height: 0;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
-`;
-
-const CardHead = styled.div`
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border-color);
-
-    h2 {
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    p {
-        margin-top: 2px;
-        font-size: 11px;
-        color: var(--text-secondary);
-    }
 `;
 
 const CardActions = styled.div`
@@ -266,28 +193,6 @@ const CardActions = styled.div`
     flex-shrink: 0;
 `;
 
-const ClearButton = styled.button<{ $confirming: boolean }>`
-    padding: 5px 10px;
-    border: 1px solid ${({$confirming}) => $confirming ? "rgba(251, 113, 133, 0.6)" : "var(--border-color)"};
-    border-radius: var(--radius-sm);
-    background: ${({$confirming}) => $confirming ? "rgba(251, 113, 133, 0.12)" : "transparent"};
-    color: ${({$confirming}) => $confirming ? "#fb7185" : "var(--text-secondary)"};
-    font: inherit;
-    font-size: 10px;
-    white-space: nowrap;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        border-color: var(--border-color-hover);
-        color: var(--text-primary);
-    }
-
-    &:disabled {
-        opacity: 0.45;
-        cursor: default;
-    }
-`;
-
 const Legend = styled.span`
     flex-shrink: 0;
     font-family: var(--font-mono);
@@ -295,21 +200,12 @@ const Legend = styled.span`
     color: var(--text-muted);
 `;
 
-const ListHeader = styled.div`
+const ListHeader = styled.div.attrs({className: "list-head"})`
     display: grid;
     grid-template-columns: ${userGridColumns(true)};
     gap: 8px;
     padding: 8px 16px;
     border-bottom: 1px solid var(--border-color);
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-
-    span {
-        white-space: nowrap;
-    }
 
     span:nth-last-child(2) {
         text-align: center;
@@ -318,12 +214,6 @@ const ListHeader = styled.div`
     span:last-child {
         text-align: right;
     }
-`;
-
-const Rows = styled.div`
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
 `;
 
 const Day = styled.h3`
@@ -339,37 +229,4 @@ const Day = styled.h3`
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-`;
-
-const Empty = styled.p`
-    padding: 26px 16px;
-    text-align: center;
-    font-size: 11.5px;
-    color: var(--text-muted);
-`;
-
-const Rejected = styled.span`
-    padding: 1px 6px;
-    border-radius: 999px;
-    background: rgba(251, 113, 133, 0.14);
-    color: #fb7185;
-    font-family: var(--font-mono);
-    font-size: 9px;
-    white-space: nowrap;
-`;
-
-const UndoButton = styled.button`
-    padding: 3px 8px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: 9.5px;
-    cursor: pointer;
-
-    &:hover {
-        border-color: var(--border-color-hover);
-        color: var(--text-primary);
-    }
 `;

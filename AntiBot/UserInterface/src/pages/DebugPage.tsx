@@ -323,24 +323,14 @@ function UserCheck() {
     );
 }
 
-const Page = styled.div`
-    display: flex;
-    flex: 1;
-    flex-direction: column;
+const Page = styled.div.attrs({className: "page"})`
     gap: 16px;
-    min-height: 0;
     max-width: 720px;
     overflow: auto;
 `;
 
-const Card = styled.section`
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+const Card = styled.section.attrs({className: "card card--stack card--static"})`
     padding: 20px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
 
     h2 {
         font-size: 15px;
@@ -369,65 +359,35 @@ const Actions = styled.div`
 const Status = styled.p<{ $failed: boolean }>`
     font-family: var(--font-mono);
     font-size: 11px;
-    color: ${({$failed}) => $failed ? "#f87171" : "#4ade80"};
+    color: ${({$failed}) => $failed ? "var(--danger-soft)" : "var(--success)"};
 `;
 
-const Input = styled.input`
+const Input = styled.input.attrs({className: "input input--mono"})`
     flex: 1;
-    min-width: 0;
-    padding: 9px 11px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    font: inherit;
-    font-family: var(--font-mono);
-    font-size: 12px;
-
-    &:focus {
-        outline: 2px solid var(--border-color-focus);
-        outline-offset: 1px;
-    }
 `;
 
-const Primary = styled.button`
+const Primary = styled.button.attrs({className: "btn btn--primary"})`
     padding: 8px 14px;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    background: var(--accent-primary);
-    color: #0b0714;
-    font: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: default;
-    }
 `;
 
 const ErrorText = styled.p`
     font-family: var(--font-mono);
     font-size: 11px;
-    color: #f87171;
+    color: var(--danger-soft);
 `;
 
-const Report = styled.div`
+const Report = styled.div.attrs({className: "card--flat card--static"})`
     display: flex;
     flex-direction: column;
     gap: 12px;
     padding: 14px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-primary);
 `;
 
 const Threat = styled.strong<{ $score: number }>`
     font-family: var(--font-mono);
     font-size: 26px;
     font-weight: 600;
-    color: ${({$score}) => $score >= 70 ? "#f87171" : $score >= 40 ? "#fbbf24" : "#4ade80"};
+    color: ${({$score}) => $score >= 70 ? "var(--danger-soft)" : $score >= 40 ? "var(--warning)" : "var(--success)"};
 `;
 
 const Rows = styled.dl`
@@ -463,5 +423,5 @@ const Reasons = styled.ul`
 
 const Weight = styled.b<{ $up: boolean }>`
     margin-left: 6px;
-    color: ${({$up}) => $up ? "#fca5a5" : "#86efac"};
+    color: ${({$up}) => $up ? "#fca5a5" : "var(--success-soft)"};
 `;

@@ -164,15 +164,15 @@ export function BatchPage({signedIn, onSignIn}: { signedIn: boolean; onSignIn: (
     const percent = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
 
     return (
-        <Page>
+        <div className="page">
             {!signedIn && (
-                <Notice>
-                    <NoticeText>
+                <div className="banner banner--warning">
+                    <div className="banner__text">
                         <strong>{t("not_signed_in")}</strong>
                         <span>{t("sign_in_first")}</span>
-                    </NoticeText>
-                    <NoticeButton onClick={onSignIn} type="button">{t("sign_in")}</NoticeButton>
-                </Notice>
+                    </div>
+                    <button className="banner__action" onClick={onSignIn} type="button">{t("sign_in")}</button>
+                </div>
             )}
 
             <Card>
@@ -184,7 +184,8 @@ export function BatchPage({signedIn, onSignIn}: { signedIn: boolean; onSignIn: (
                     </div>
                 </CardHead>
 
-                <TextArea
+                <textarea
+                    className="input input--area"
                     disabled={parsing || running}
                     onChange={(event) => {
                         setText(event.target.value);
@@ -226,11 +227,11 @@ export function BatchPage({signedIn, onSignIn}: { signedIn: boolean; onSignIn: (
                             {t("stop")}
                         </Secondary>
                     )}
-                    <Hint>{t("actions_follow_the_switches_under_automatic_protection")}</Hint>
+                    <span className="caption">{t("actions_follow_the_switches_under_automatic_protection")}</span>
                 </Actions>
 
-                {error && <ErrorText>{error}</ErrorText>}
-                {notice && <SuccessText>{notice}</SuccessText>}
+                {error && <p className="note note--danger">{error}</p>}
+                {notice && <p className="note note--success">{notice}</p>}
             </Card>
 
             {invalid.length > 0 && (
@@ -259,9 +260,9 @@ export function BatchPage({signedIn, onSignIn}: { signedIn: boolean; onSignIn: (
                             {failed > 0 && ` · ${failed} ${t("failed")}`}
                         </span>
                     </ProgressHead>
-                    <Bar>
+                    <div className="progress">
                         <Fill $percent={percent}/>
-                    </Bar>
+                    </div>
                     <ProgressMeta>
                         {actions.length > 0 && <span>{actions.map((action) => t(action)).join(" · ")}</span>}
                         {finished && !running && (
@@ -285,35 +286,24 @@ export function BatchPage({signedIn, onSignIn}: { signedIn: boolean; onSignIn: (
                         <span>{t("platform")}</span>
                     </ListHeader>
 
-                    <Rows>
+                    <div className="scroll-y">
                         {users.map((user) => (
                             <UserRow key={user.userId} now={now} onSelect={setSelected} showTime={false} user={user}/>
                         ))}
-                    </Rows>
+                    </div>
                 </ListCard>
             )}
 
             {selected && <PlayerDialog now={now} onClose={() => setSelected(null)} user={selected}/>}
-        </Page>
+        </div>
     );
 }
 
-const Page = styled.div`
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 14px;
-    min-height: 0;
-`;
-
-const Card = styled.section`
+const Card = styled.section.attrs({className: "card card--static"})`
     display: flex;
     flex-direction: column;
     gap: 12px;
     padding: 16px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
 `;
 
 const CardHead = styled.div`
@@ -340,51 +330,11 @@ const CardHead = styled.div`
     }
 `;
 
-const TextArea = styled.textarea`
-    width: 100%;
-    min-height: 132px;
-    padding: 10px 12px;
-    resize: vertical;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 1.6;
-
-    &:focus {
-        outline: none;
-        border-color: var(--border-color-focus);
-    }
-
-    &:disabled {
-        opacity: 0.55;
-    }
-`;
-
 const Actions = styled.div`
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-`;
-
-const Hint = styled.span`
-    font-size: 11px;
-    color: var(--text-muted);
-`;
-
-const ErrorText = styled.p`
-    font-size: 11px;
-    line-height: 1.5;
-    color: #f87171;
-`;
-
-const SuccessText = styled.p`
-    font-size: 11px;
-    line-height: 1.5;
-    color: #4ade80;
 `;
 
 const InvalidList = styled.ul`
@@ -414,130 +364,36 @@ const ProgressHead = styled.div`
     color: var(--text-secondary);
 `;
 
-const Bar = styled.div`
-    height: 8px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
-`;
-
-const Fill = styled.div<{ $percent: number }>`
+const Fill = styled.div.attrs<{ $percent: number }>(() => ({className: "progress__fill"}))`
     width: ${({$percent}) => `${$percent}%`};
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, rgba(167, 139, 250, 0.7), var(--accent-primary));
-    transition: width 220ms ease;
 `;
 
-const ProgressMeta = styled.div`
+const ProgressMeta = styled.div.attrs({className: "caption"})`
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px;
-    font-size: 11px;
-    color: var(--text-muted);
 `;
 
-const ListCard = styled.section`
+const ListCard = styled.section.attrs({className: "card card--flush card--static"})`
     display: flex;
     flex-direction: column;
     max-height: 48vh;
     min-height: 140px;
-    overflow: hidden;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
 `;
 
-const ListHeader = styled.div`
+const ListHeader = styled.div.attrs({className: "list-head"})`
     display: grid;
     grid-template-columns: ${userGridColumns(false)};
     gap: 8px;
     padding: 10px 16px;
     border-bottom: 1px solid var(--border-color);
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-
-    span {
-        white-space: nowrap;
-    }
 `;
 
-const Rows = styled.div`
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-`;
-
-const Notice = styled.div`
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 14px;
-    border: 1px solid rgba(251, 191, 36, 0.35);
-    border-radius: var(--radius-md);
-    background: rgba(251, 191, 36, 0.08);
-`;
-
-const NoticeText = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-
-    strong {
-        font-size: 12px;
-        color: #fbbf24;
-    }
-
-    span {
-        font-size: 11px;
-        line-height: 1.5;
-        color: var(--text-secondary);
-    }
-`;
-
-const NoticeButton = styled.button`
-    flex-shrink: 0;
-    padding: 7px 12px;
-    border: 1px solid rgba(251, 191, 36, 0.45);
-    border-radius: var(--radius-sm);
-    background: rgba(251, 191, 36, 0.12);
-    color: #fbbf24;
-    font: inherit;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-
-    &:hover {
-        background: rgba(251, 191, 36, 0.2);
-    }
-`;
-
-const buttonBase = styled.button<{ $primary?: boolean }>`
+const Primary = styled.button.attrs({className: "btn btn--primary"})`
     padding: 8px 14px;
-    border: 1px solid ${({$primary}) => $primary ? "transparent" : "var(--border-color)"};
-    border-radius: var(--radius-sm);
-    background: ${({$primary}) => $primary ? "var(--accent-primary)" : "transparent"};
-    color: ${({$primary}) => $primary ? "#0b0714" : "var(--text-primary)"};
-    font: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: default;
-    }
-
-    &:hover:not(:disabled) {
-        background: ${({$primary}) => $primary ? "var(--accent-primary)" : "var(--bg-card-hover)"};
-    }
 `;
 
-const Primary = styled(buttonBase).attrs({$primary: true})``;
-const Secondary = styled(buttonBase).attrs({$primary: false})``;
+const Secondary = styled.button.attrs({className: "btn btn--ghost"})`
+    padding: 8px 14px;
+`;

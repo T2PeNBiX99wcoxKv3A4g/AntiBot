@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import styled, {keyframes} from "styled-components";
+import styled from "styled-components";
 import {
     Native,
     ResizeHandles,
@@ -28,18 +28,6 @@ import {OperationsPage} from "./pages/OperationsPage";
 import {RequestsPage} from "./pages/RequestsPage";
 import {SettingsPage} from "./pages/SettingsPage";
 import {type Page, pageMeta} from "./pages";
-
-/** Pages fade in from a little below, which makes a switch feel like a change of view. */
-const pageIn = keyframes`
-    from {
-        opacity: 0;
-        transform: translateY(8px) scale(0.995);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-`;
 
 export default function App() {
     const t = useTranslation();
@@ -152,9 +140,9 @@ export default function App() {
 
                 <Main>
                     <Header>
-                        <HeaderText key={page}>
-                            <h1>{t(title)}</h1>
-                            <p>{t(subtitle)}</p>
+                        <HeaderText className="anim-page-enter" key={page}>
+                            <h1 className="page-title">{t(title)}</h1>
+                            <p className="page-subtitle">{t(subtitle)}</p>
                         </HeaderText>
                         <HeaderMeta>
                             {!signedIn && !noticeDismissed && (
@@ -177,7 +165,7 @@ export default function App() {
                         </HeaderMeta>
                     </Header>
 
-                    <Content $flush={page !== "settings"} key={page}>
+                    <Content $flush={page !== "settings"} className="anim-page-enter" key={page}>
                         {page === "home"
                             ? <HomePage debug={info?.debug ?? false} onNavigate={setPage}/>
                             : page === "logs"
@@ -202,9 +190,9 @@ export default function App() {
 
                     <Footer>
                         <Version>
-                            <VersionText>
+                            <span className="truncate">
                                 {info ? `v${info.version} · ${info.platform}` : t("browser_preview")}
-                            </VersionText>
+                            </span>
                             {info?.debug && <DebugBadge title={t("debug")}>{t("debug")}</DebugBadge>}
                             {update?.available && (
                                 <UpdateDot
@@ -246,7 +234,7 @@ const Root = styled.div<{ $rounded: boolean }>`
     background: var(--bg-primary);
 
     /* An undecorated window gets no frame from the compositor, so the corners are drawn here. */
-    border-radius: ${({$rounded}) => ($rounded ? "10px" : "0")};
+    border-radius: ${({$rounded}) => ($rounded ? "var(--radius-md)" : "0")};
     box-shadow: ${({$rounded}) => ($rounded ? "inset 0 0 0 1px var(--border-color)" : "none")};
 `;
 
@@ -279,18 +267,6 @@ const HeaderText = styled.div`
     display: flex;
     flex-direction: column;
     gap: 3px;
-    animation: ${pageIn} 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-
-    h1 {
-        font-size: 20px;
-        font-weight: 600;
-        letter-spacing: -0.02em;
-    }
-
-    p {
-        font-size: 12px;
-        color: var(--text-secondary);
-    }
 `;
 
 const HeaderMeta = styled.div`
@@ -300,18 +276,13 @@ const HeaderMeta = styled.div`
     padding-top: 4px;
 `;
 
-const SignInPill = styled.div`
-    display: flex;
-    align-items: center;
+// The shared badge is flat, but this pill sits in the header next to the title, so it keeps an
+// outline in its own tone to stay a warning rather than a label.
+const SignInPill = styled.div.attrs({className: "badge badge--warning"})`
     gap: 2px;
     padding: 3px 4px 3px 10px;
-    border: 1px solid rgba(251, 191, 36, 0.45);
-    border-radius: 999px;
-    background: rgba(251, 191, 36, 0.12);
-    color: #fbbf24;
-    font-family: var(--font-mono);
+    border: 1px solid var(--warning-line-hover);
     font-size: 10px;
-    white-space: nowrap;
 `;
 
 const SignInPillText = styled.button`
@@ -327,6 +298,8 @@ const SignInPillText = styled.button`
     }
 `;
 
+// Not `.btn--icon`: that button paints its glyph `--text-muted` and hovers into a card fill, while
+// this cross belongs to the warning tone of the pill around it.
 const DismissButton = styled.button`
     display: flex;
     align-items: center;
@@ -335,14 +308,14 @@ const DismissButton = styled.button`
     height: 18px;
     padding: 0;
     border: 0;
-    border-radius: 50%;
+    border-radius: var(--radius-pill);
     background: transparent;
     color: inherit;
     opacity: 0.7;
     cursor: pointer;
 
     &:hover {
-        background: rgba(251, 191, 36, 0.2);
+        background: var(--warning-tint-hover);
         opacity: 1;
     }
 `;
@@ -354,7 +327,6 @@ const Content = styled.div<{ $flush: boolean }>`
     min-height: 0;
     padding: ${({$flush}) => $flush ? "16px 26px 18px" : "22px 30px 30px"};
     overflow: ${({$flush}) => $flush ? "hidden" : "auto"};
-    animation: ${pageIn} 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 `;
 
 const Footer = styled.footer`
@@ -375,46 +347,24 @@ const Version = styled.span`
     min-width: 0;
 `;
 
-const VersionText = styled.span`
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-`;
-
 /** Marks a build that was compiled with Debug, which is the only one with the debug page. */
-const DebugBadge = styled.span`
+const DebugBadge = styled.span.attrs({className: "badge badge--warning badge--caps"})`
     flex-shrink: 0;
-    padding: 1px 5px;
-    border: 1px solid rgba(251, 191, 36, 0.35);
-    border-radius: 4px;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #fbbf24;
-    background: rgba(251, 191, 36, 0.14);
 `;
 
 /** Shown next to the version only when the published build is newer than this one. */
-const UpdateDot = styled.button`
-    width: 7px;
-    height: 7px;
-    flex-shrink: 0;
+const UpdateDot = styled.button.attrs({className: "dot dot--active"})`
     padding: 0;
     border: 0;
-    border-radius: 50%;
-    background: var(--accent-primary);
-    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.14), 0 0 10px rgba(167, 139, 250, 0.55);
     cursor: pointer;
-    transition: transform 120ms ease, box-shadow 120ms ease;
+    transition: transform 120ms ease;
 
     &:hover {
         transform: scale(1.25);
-        box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.2), 0 0 14px rgba(167, 139, 250, 0.7);
     }
 
     &:focus-visible {
         outline: 2px solid var(--border-color-focus);
-        outline-offset: 3px;
+        outline-offset: 2px;
     }
 `;

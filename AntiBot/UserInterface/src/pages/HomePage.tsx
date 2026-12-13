@@ -37,16 +37,20 @@ export function HomePage({debug, onNavigate}: HomePageProps) {
     return (
         <Page>
             <Top>
-                <Hint>{editing ? t("choose_which_pages_the_home_page_shows") : null}</Hint>
+                <p className="caption">{editing ? t("choose_which_pages_the_home_page_shows") : null}</p>
 
                 <Actions>
                     {editing
-                        ? <Action onClick={() => setEditing(false)} type="button">{t("done")}</Action>
+                        ? (
+                            <button className="btn btn--ghost" onClick={() => setEditing(false)} type="button">
+                                {t("done")}
+                            </button>
+                        )
                         : (
-                            <Action onClick={() => setEditing(true)} type="button">
+                            <button className="btn btn--ghost" onClick={() => setEditing(true)} type="button">
                                 <PencilIcon size={13}/>
                                 {t("edit")}
-                            </Action>
+                            </button>
                         )}
                 </Actions>
             </Top>
@@ -85,14 +89,9 @@ export function HomePage({debug, onNavigate}: HomePageProps) {
     );
 }
 
-const Page = styled.div`
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 14px;
+const Page = styled.div.attrs({className: "page"})`
     width: 100%;
     max-width: 980px;
-    min-height: 0;
     padding-bottom: 8px;
 `;
 
@@ -110,37 +109,6 @@ const Actions = styled.div`
     gap: 8px;
 `;
 
-const Action = styled.button`
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 11px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-card);
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: 12px;
-    cursor: pointer;
-    transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
-
-    &:hover {
-        border-color: rgba(167, 139, 250, 0.45);
-        background: var(--bg-card-hover);
-        color: var(--text-primary);
-    }
-
-    &:focus-visible {
-        outline: 2px solid var(--border-color-focus);
-        outline-offset: 2px;
-    }
-`;
-
-const Hint = styled.p`
-    font-size: 11px;
-    color: var(--text-muted);
-`;
-
 const Grid = styled.div`
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -148,26 +116,21 @@ const Grid = styled.div`
     align-content: start;
 `;
 
-const Card = styled.button<{ $editing: boolean; $hidden: boolean }>`
+const Card = styled.button.attrs<{ $editing: boolean; $hidden: boolean }>(() => ({className: "card"}))`
     position: relative;
     display: flex;
     align-items: flex-start;
     gap: 12px;
     padding: 14px ${({$editing}) => ($editing ? "34px" : "14px")} 14px 14px;
-    border: 1px ${({$hidden}) => ($hidden ? "dashed" : "solid")} var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
+    border-style: ${({$hidden}) => ($hidden ? "dashed" : "solid")};
     color: inherit;
     font: inherit;
     text-align: left;
     cursor: pointer;
-    opacity: ${({$hidden}) => ($hidden ? 0.45 : 1)};
-    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 120ms ease,
-    background 120ms ease, opacity 120ms ease;
+    opacity: ${({$hidden}) => ($hidden ? "var(--disabled-opacity)" : 1)};
 
     &:hover {
         transform: translateY(-1px);
-        border-color: rgba(167, 139, 250, 0.45);
         background: var(--bg-card-hover);
         opacity: 1;
     }
@@ -188,8 +151,8 @@ const CardIcon = styled.span`
     width: 34px;
     height: 34px;
     flex-shrink: 0;
-    border-radius: 9px;
-    background: rgba(167, 139, 250, 0.12);
+    border-radius: var(--radius-md);
+    background: var(--accent-wash);
     color: var(--accent-primary);
 `;
 
@@ -227,15 +190,11 @@ const Marker = styled.span<{ $on: boolean }>`
     border: 1px solid ${({$on}) => ($on ? "transparent" : "var(--border-color)")};
     border-radius: 50%;
     background: ${({$on}) => ($on ? "var(--accent-primary)" : "transparent")};
-    color: #fff;
+    color: var(--text-on-accent);
 `;
 
-const Empty = styled.div`
-    display: grid;
-    place-items: center;
+const Empty = styled.div.attrs({className: "empty"})`
     padding: 34px 20px;
     border: 1px dashed var(--border-color);
     border-radius: var(--radius-md);
-    font-size: 12px;
-    color: var(--text-muted);
 `;

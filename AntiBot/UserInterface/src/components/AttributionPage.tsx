@@ -14,38 +14,25 @@ export function AttributionPage({onClose}: { onClose: () => void }) {
                     <CloseButton onClick={onClose} title={t("close")} type="button">×</CloseButton>
                 </Header>
 
-                <Hint>{t("open_source_licenses_for_the_libraries_anti_bot_uses")}</Hint>
+                <p className="caption">{t("open_source_licenses_for_the_libraries_anti_bot_uses")}</p>
                 <AttributionBrowser/>
             </Panel>
         </Overlay>
     );
 }
 
-const Overlay = styled.div`
-    position: fixed;
-    inset: 0;
+const Overlay = styled.div.attrs({className: "overlay"})`
+    /* It opens over the settings page, which keeps its own layers below this one. */
     z-index: 40;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: rgba(6, 4, 12, 0.72);
-    backdrop-filter: blur(3px);
 `;
 
-const Panel = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+const Panel = styled.div.attrs({className: "card card--static card--stack"})`
     width: 100%;
     max-width: 1100px;
     height: min(80vh, 760px);
     max-height: 100%;
-    padding: 20px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    gap: 12px;
+    box-shadow: var(--elev-3);
 `;
 
 const Header = styled.header`
@@ -60,25 +47,10 @@ const Header = styled.header`
     }
 `;
 
-const CloseButton = styled.button`
+const CloseButton = styled.button.attrs({className: "btn btn--icon"})`
     width: 26px;
     height: 26px;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--text-muted);
+    border-radius: var(--radius-pill);
     font-size: 18px;
     line-height: 1;
-    cursor: pointer;
-
-    &:hover {
-        background: var(--bg-card-hover);
-        color: var(--text-primary);
-    }
-`;
-
-const Hint = styled.p`
-    font-size: 11px;
-    line-height: 1.5;
-    color: var(--text-muted);
 `;

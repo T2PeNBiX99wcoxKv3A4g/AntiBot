@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from "react";
-import styled, {keyframes} from "styled-components";
+import styled from "styled-components";
 import {Markdown, useLocale, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import noticeEn from "../../../Resources/i18n/Notice.en.md?raw";
 import noticeJa from "../../../Resources/i18n/Notice.ja.md?raw";
@@ -92,67 +92,27 @@ export function AnnouncementDialog({onClose}: { onClose: () => void }) {
     );
 }
 
-const fade = keyframes`
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-`;
-
-const rise = keyframes`
-    from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.99);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-`;
-
-const Overlay = styled.div`
-    position: fixed;
-    inset: 0;
+const Overlay = styled.div.attrs({className: "overlay"})`
+    /* It has to cover the settings page and every page-level layer under it. */
     z-index: 3000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 32px;
-    background: rgba(5, 3, 10, 0.78);
-    backdrop-filter: blur(3px);
-    animation: ${fade} 0.16s ease-out;
 `;
 
-const Panel = styled.div`
-    display: flex;
-    flex-direction: column;
+const Panel = styled.div.attrs({className: "dialog"})`
     width: min(720px, 100%);
     max-height: min(82vh, 760px);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background: var(--bg-card);
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
-    animation: ${rise} 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 `;
 
-const Head = styled.div`
+const Head = styled.div.attrs({className: "card-head"})`
     padding: 18px 24px 14px;
-    border-bottom: 1px solid var(--border-color);
 
     h2 {
         font-size: 16px;
-        font-weight: 600;
         letter-spacing: -0.01em;
     }
 `;
 
-const Body = styled.div`
-    flex: 1;
-    min-height: 0;
+const Body = styled.div.attrs({className: "scroll-y"})`
     padding: 18px 24px 8px;
-    overflow-y: auto;
     overscroll-behavior: contain;
     user-select: text;
     cursor: text;
@@ -222,34 +182,10 @@ const Foot = styled.div`
     padding: 14px 24px 18px;
 `;
 
-const Hint = styled.span`
+const Hint = styled.span.attrs({className: "caption"})`
     margin-right: auto;
-    font-size: 10.5px;
-    color: var(--text-muted);
 `;
 
-const Close = styled.button`
+const Close = styled.button.attrs({className: "btn btn--primary"})`
     padding: 8px 16px;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    background: var(--accent-primary);
-    color: #0b0714;
-    font: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        filter: brightness(1.06);
-    }
-
-    &:disabled {
-        opacity: 0.45;
-        cursor: default;
-    }
-
-    &:focus-visible {
-        outline: 2px solid var(--border-color-focus);
-        outline-offset: 2px;
-    }
 `;

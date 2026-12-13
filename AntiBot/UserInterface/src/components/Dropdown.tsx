@@ -1,73 +1,28 @@
 import {type CSSProperties, type RefObject, useEffect, useRef, useState} from "react";
-import styled, {keyframes} from "styled-components";
+import styled from "styled-components";
 
 export interface DropdownOption {
     value: string;
     label: string;
 }
 
-const menuUp = keyframes`
-    from {
-        opacity: 0;
-        transform: translateY(6px) scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-`;
-
-const menuDown = keyframes`
-    from {
-        opacity: 0;
-        transform: translateY(-6px) scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-`;
-
-/** The menu surface, so every dropdown has the same radius, colours and animation. */
-const Menu = styled.div<{ $up?: boolean }>`
+/**
+ * The menu surface. `.menu` owns the colours, border, radius, elevation, padding and the open
+ * animation; anchoring it to the trigger and capping its height are this component's own.
+ */
+const Menu = styled.div.attrs<{ $up?: boolean }>((props) => ({
+    className: props.$up ? "menu menu--up" : "menu menu--down",
+}))`
     position: absolute;
     ${({$up}) => $up ? "bottom: calc(100% + 6px);" : "top: calc(100% + 5px);"}
     left: 0;
-    min-width: 200px;
     max-height: 260px;
     overflow-y: auto;
-    padding: 5px;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    background: var(--bg-card);
+    /* The blurred menu variant would repaint the fill as well; this menu keeps the card ink and
+       the blur. */
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
     z-index: 30;
-    transform-origin: ${({$up}) => $up ? "bottom" : "top"};
-    animation: ${({$up}) => $up ? menuUp : menuDown} 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-`;
-
-const Item = styled.button<{ $active?: boolean }>`
-    display: block;
-    width: 100%;
-    overflow: hidden;
-    padding: 7px 9px;
-    border: none;
-    border-radius: 6px;
-    background: ${({$active}) => $active ? "rgba(167, 139, 250, 0.16)" : "transparent"};
-    color: ${({$active}) => $active ? "var(--text-primary)" : "var(--text-secondary)"};
-    font: inherit;
-    font-size: 11px;
-    text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    cursor: pointer;
-
-    &:hover {
-        background: rgba(167, 139, 250, 0.12);
-        color: var(--text-primary);
-    }
 `;
 
 const Root = styled.div`
@@ -83,7 +38,7 @@ const Trigger = styled.button`
     min-width: 200px;
     padding: 8px 12px;
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: var(--bg-input);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -102,15 +57,9 @@ const Trigger = styled.button`
     }
 
     &:disabled {
-        opacity: 0.5;
+        opacity: var(--disabled-opacity);
         cursor: not-allowed;
     }
-`;
-
-const Label = styled.span`
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 `;
 
 const Caret = styled.span<{ $open: boolean }>`
@@ -206,16 +155,16 @@ export function Dropdown({value, options, onChange, up, disabled, title}: Dropdo
                 title={title}
                 type="button"
             >
-                <Label>{selected}</Label>
+                <span className="truncate">{selected}</span>
                 <Caret $open={open}>▾</Caret>
             </Trigger>
 
             {open && (
                 <Menu $up={up} role="listbox" style={menuStyle}>
                     {options.map((option) => (
-                        <Item
-                            $active={option.value === value}
+                        <button
                             aria-selected={option.value === value}
+                            className={option.value === value ? "menu-item is-active" : "menu-item"}
                             key={option.value}
                             onClick={() => {
                                 setOpen(false);
@@ -225,7 +174,7 @@ export function Dropdown({value, options, onChange, up, disabled, title}: Dropdo
                             type="button"
                         >
                             {option.label}
-                        </Item>
+                        </button>
                     ))}
                 </Menu>
             )}

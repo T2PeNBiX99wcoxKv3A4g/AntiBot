@@ -1,5 +1,5 @@
 import {memo, type ReactNode, useEffect, useMemo, useState} from "react";
-import styled from "styled-components";
+import styled, {css} from "styled-components";
 import type {LocalizationKey} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {desktopAvailable, exportLog, type LogLine} from "../api/logs";
@@ -83,6 +83,7 @@ export function LogViewerPage({log}: { log: VrchatLog }) {
                         <SearchIcon/>
                         <input
                             aria-label={t("filter_log_lines")}
+                            className="input input--icon"
                             onChange={(event) => setQuery(event.target.value)}
                             placeholder={t("filter_lines")}
                             spellCheck={false}
@@ -104,7 +105,7 @@ export function LogViewerPage({log}: { log: VrchatLog }) {
                         title={follow ? t("stop_scrolling_as_new_lines_arrive") : t("scroll_to_the_newest_line_again")}
                         type="button"
                     >
-                        <FollowDot $active={follow}/>{follow ? t("following") : t("paused")}
+                        <span className={follow ? "dot dot--sm dot--active" : "dot dot--sm"}/>{follow ? t("following") : t("paused")}
                     </ToolbarButton>
 
                     <ToolbarButton
@@ -137,7 +138,7 @@ export function LogViewerPage({log}: { log: VrchatLog }) {
                                 {level: t(LEVEL_LABELS[level])})}
                             type="button"
                         >
-                            <i/>{t(LEVEL_LABELS[level])}
+                            <i className="dot dot--sm"/>{t(LEVEL_LABELS[level])}
                         </LevelChip>
                     ))}
                 </Levels>
@@ -145,7 +146,7 @@ export function LogViewerPage({log}: { log: VrchatLog }) {
 
             {notice && (
                 <Notice $error={notice.error}>
-                    <span>{notice.text}</span>
+                    <span className="truncate">{notice.text}</span>
                     <button aria-label={t("dismiss")} onClick={() => setNotice(null)} type="button"><XIcon/></button>
                 </Notice>
             )}
@@ -272,21 +273,17 @@ function highlight(text: string, query: string) {
 
 function EmptyState({title, hint, children}: { title: string; hint: string; children?: ReactNode }) {
     return (
-        <EmptyBox>
+        <div className="empty empty--fill">
             <LogIcon size={28}/>
             <h2>{title}</h2>
             <p>{hint}</p>
             {children}
-        </EmptyBox>
+        </div>
     );
 }
 
-const Page = styled.div`
-    display: flex;
-    flex: 1;
-    flex-direction: column;
+const Page = styled.div.attrs({className: "page"})`
     gap: 10px;
-    min-height: 0;
 `;
 
 const Toolbar = styled.div`
@@ -306,39 +303,13 @@ const Grow = styled.span`
     flex: 1;
 `;
 
-const SearchBox = styled.div`
-    position: relative;
-    display: flex;
-    align-items: center;
-    flex: 1;
+/** The search field: the icon and the input are the shared pair, the clear button the field holds. */
+const SearchBox = styled.div.attrs({className: "field"})`
     min-width: 180px;
     max-width: 360px;
 
-    svg {
-        position: absolute;
-        left: 9px;
-        color: var(--text-muted);
-        pointer-events: none;
-    }
-
     input {
-        width: 100%;
-        padding: 7px 28px 7px 30px;
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-sm);
-        background: var(--bg-input);
-        color: var(--text-primary);
-        font: inherit;
-        font-size: 12px;
-
-        &::placeholder {
-            color: var(--text-muted);
-        }
-
-        &:focus {
-            outline: none;
-            border-color: var(--border-color-hover);
-        }
+        padding-right: 28px;
 
         &::-webkit-search-cancel-button {
             display: none;
@@ -346,23 +317,12 @@ const SearchBox = styled.div`
     }
 `;
 
-const ClearSearch = styled.button`
+const ClearSearch = styled.button.attrs({className: "btn btn--icon"})`
     position: absolute;
     right: 6px;
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-
-    &:hover {
-        color: var(--text-primary);
-        background: var(--bg-card-hover);
-    }
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-pill);
 `;
 
 const Levels = styled.div`
@@ -376,20 +336,17 @@ const LevelChip = styled.button<{ $level: string; $on: boolean }>`
     gap: 6px;
     padding: 6px 9px;
     border: 1px solid ${({$on, $level}) => $on ? `${levelColor($level)}66` : "var(--border-color)"};
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: ${({$on, $level}) => $on ? `${levelColor($level)}14` : "transparent"};
     color: ${({$on}) => $on ? "var(--text-primary)" : "var(--text-muted)"};
     font: inherit;
     font-family: var(--font-mono);
     font-size: 10px;
     cursor: pointer;
-    opacity: ${({$on}) => $on ? 1 : 0.45};
+    opacity: ${({$on}) => $on ? 1 : "var(--disabled-opacity)"};
     text-decoration: ${({$on}) => $on ? "none" : "line-through"};
 
     i {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
         background: ${({$on, $level}) => $on ? levelColor($level) : "var(--text-muted)"};
     }
 
@@ -398,56 +355,24 @@ const LevelChip = styled.button<{ $level: string; $on: boolean }>`
     }
 `;
 
-const ToolbarButton = styled.button<{ $active?: boolean }>`
-    display: inline-flex;
-    align-items: center;
+const ToolbarButton = styled.button.attrs({className: "btn btn--ghost"})<{ $active?: boolean }>`
     gap: 6px;
     padding: 7px 10px;
-    border: 1px solid ${({$active}) => $active ? "var(--border-color-hover)" : "var(--border-color)"};
-    border-radius: var(--radius-sm);
-    background: ${({$active}) => $active ? "rgba(167, 139, 250, 0.1)" : "var(--bg-card)"};
+    border-color: ${({$active}) => $active ? "var(--border-color-hover)" : "var(--border-color)"};
     color: ${({$active}) => $active ? "var(--accent-primary)" : "var(--text-secondary)"};
-    font: inherit;
     font-family: var(--font-mono);
     font-size: 10px;
-    cursor: pointer;
 
-    &:hover:not(:disabled) {
-        border-color: var(--border-color-hover);
-        color: var(--text-primary);
-    }
-
-    &:disabled {
-        opacity: 0.45;
-        cursor: default;
-    }
+    ${({$active}) => $active && css`background: var(--accent-wash);`}
 `;
 
-const FollowDot = styled.span<{ $active: boolean }>`
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: ${({$active}) => $active ? "var(--accent-primary)" : "var(--text-muted)"};
-    box-shadow: ${({$active}) => $active ? "0 0 8px var(--accent-primary)" : "none"};
-`;
-
-const Notice = styled.div<{ $error?: boolean }>`
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+const Notice = styled.div.attrs({className: "banner"})<{ $error?: boolean }>`
     gap: 12px;
     padding: 8px 12px;
-    border: 1px solid ${({$error}) => $error ? "rgba(251, 113, 133, 0.3)" : "var(--border-color)"};
     border-radius: var(--radius-sm);
-    background: ${({$error}) => $error ? "rgba(251, 113, 133, 0.08)" : "var(--bg-card)"};
+    border-color: ${({$error}) => $error ? "var(--danger-line)" : "var(--border-color)"};
+    background: ${({$error}) => $error ? "var(--danger-tint)" : "var(--bg-card)"};
     color: ${({$error}) => $error ? "var(--danger)" : "var(--text-secondary)"};
-    font-size: 11px;
-
-    span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
 
     button {
         display: grid;
@@ -460,15 +385,12 @@ const Notice = styled.div<{ $error?: boolean }>`
     }
 `;
 
-const Viewer = styled.section`
+const Viewer = styled.section.attrs({className: "card card--flush card--static"})`
     position: relative;
     display: flex;
     flex: 1;
     flex-direction: column;
     min-height: 0;
-    overflow: hidden;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
     background: var(--log-surface);
 `;
 
@@ -481,7 +403,7 @@ const Row = styled.div<{ $level: string }>`
     line-height: 1.7;
 
     &:hover {
-        background: rgba(167, 139, 250, 0.06);
+        background: var(--accent-faint);
     }
 `;
 
@@ -527,59 +449,23 @@ const Message = styled.span<{ $level: string }>`
     overflow-wrap: anywhere;
 
     mark {
-        border-radius: 2px;
-        background: rgba(167, 139, 250, 0.28);
+        border-radius: var(--radius-xs);
+        background: var(--accent-wash-strong);
         color: var(--text-primary);
     }
 `;
 
-const JumpButton = styled.button`
+const JumpButton = styled.button.attrs({className: "btn btn--ghost"})`
     position: absolute;
     right: 18px;
     bottom: 14px;
-    display: inline-flex;
-    align-items: center;
     gap: 6px;
     padding: 7px 11px;
-    border: 1px solid var(--border-color-hover);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--bg-secondary);
     color: var(--accent-primary);
-    font: inherit;
     font-size: 11px;
-    cursor: pointer;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-
-    &:hover {
-        background: var(--bg-card-hover);
-    }
-`;
-
-const EmptyBox = styled.div`
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 30px;
-    text-align: center;
-
-    svg {
-        color: var(--text-muted);
-    }
-
-    h2 {
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    p {
-        max-width: 460px;
-        font-size: 12px;
-        line-height: 1.65;
-        color: var(--text-muted);
-    }
+    box-shadow: var(--elev-1);
 `;
 
 const StatusBar = styled.footer`

@@ -1,5 +1,5 @@
 import {type ReactNode, useEffect, useRef, useState} from "react";
-import styled, {keyframes} from "styled-components";
+import styled from "styled-components";
 import type {LocalizationKey} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {type Translate, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {
@@ -79,17 +79,17 @@ export function InstancePage({signedIn, onSignIn}: { signedIn: boolean; onSignIn
     const selected = selectedId ? users.find((user) => user.userId === selectedId) ?? null : null;
 
     return (
-        <Page>
+        <div className="page">
             {!signedIn && (
-                <Notice>
-                    <NoticeText>
+                <div className="banner banner--warning">
+                    <div className="banner__text">
                         <strong>{t("not_signed_in")}</strong>
                         <span>
                             {t("only_vr_chat_s_local_log_is_read_the_player_list_and_instance_details_can_be_wrong_when_more_than_one_client_runs_and_status_platform_and_avatar_names_are_unavailable")}
                         </span>
-                    </NoticeText>
-                    <NoticeButton onClick={onSignIn} type="button">{t("sign_in")}</NoticeButton>
-                </Notice>
+                    </div>
+                    <button className="banner__action" onClick={onSignIn} type="button">{t("sign_in")}</button>
+                </div>
             )}
 
             {!desktopAvailable ? (
@@ -104,7 +104,7 @@ export function InstancePage({signedIn, onSignIn}: { signedIn: boolean; onSignIn
                     <Summary>
                         <World $src={thumbnail}>
                             <WorldText>
-                                <Label>{t("world")}</Label>
+                                <span className="label">{t("world")}</span>
                                 <WorldName
                                     $link={worldId.length > 0}
                                     onClick={worldId
@@ -115,13 +115,13 @@ export function InstancePage({signedIn, onSignIn}: { signedIn: boolean; onSignIn
                                     {worldName || world || t("key")}
                                 </WorldName>
                                 <InstanceRow>
-                                    <InstanceBadge>
+                                    <span className="badge badge--outline">
                                         {instanceRegion && <RegionFlag region={instanceRegion} t={t}/>}
                                         {instanceRestricted && <LockIcon size={12}/>}
                                         {instanceAgeGated && <AgeGate>18+</AgeGate>}
                                         {instanceDisplayName || instanceTypeLabel(instanceType, t)} ⋅
                                         #{instanceNumber || t("key")}
-                                    </InstanceBadge>
+                                    </span>
                                 </InstanceRow>
                             </WorldText>
                         </World>
@@ -143,20 +143,20 @@ export function InstancePage({signedIn, onSignIn}: { signedIn: boolean; onSignIn
                             <span title={t("time_in_this_instance")}>{t("time")}</span>
                         </ListHeader>
 
-                        <Rows>
+                        <div className="scroll-y">
                             {users.length === 0 ? (
-                                <EmptyRow>{t("no_players_in_this_instance_yet")}</EmptyRow>
+                                <div className="empty">{t("no_players_in_this_instance_yet")}</div>
                             ) : users.map((user) => (
                                 <UserRow key={user.userId} user={user} now={now}
                                          onSelect={(next) => setSelectedId(next.userId)}/>
                             ))}
-                        </Rows>
+                        </div>
                     </ListCard>
                 </>
             )}
 
             {selected && <PlayerDialog user={selected} now={now} onClose={() => setSelectedId(null)}/>}
-        </Page>
+        </div>
     );
 }
 
@@ -196,12 +196,13 @@ export function UserRow({user, now, onSelect, showTime = true, timeLabel, dim = 
                 {icon
                     ? <AvatarLarge $src={icon}/>
                     : loaded
-                        ? <AvatarInitial>{user.name.slice(0, 1)}</AvatarInitial>
+                        ? <span className="avatar">{user.name.slice(0, 1)}</span>
                         : <SkeletonCircle/>}
             </AvatarCell>
             <Name>
                 <NameText>
-                    <span title={[user.platform, user.dateJoined && t("joined_vr_chat_date", {date: user.dateJoined})]
+                    <span className="truncate"
+                          title={[user.platform, user.dateJoined && t("joined_vr_chat_date", {date: user.dateJoined})]
                         .filter(Boolean).join(" · ")}>
                         {user.name}
                     </span>
@@ -219,7 +220,7 @@ export function UserRow({user, now, onSelect, showTime = true, timeLabel, dim = 
                         </ThreatBadge>
                     )}
                     {badge}
-                    {user.local && <You>{t("you")}</You>}
+                    {user.local && <span className="badge badge--accent">{t("you")}</span>}
                 </NameText>
             </Name>
             <TrustCell>
@@ -236,7 +237,7 @@ export function UserRow({user, now, onSelect, showTime = true, timeLabel, dim = 
                 {loaded
                     ? status
                         ? <><StatusDot
-                            $color={status.color}/><span>{user.statusDescription || t(status.labelKey)}</span></>
+                            $color={status.color}/><span className="truncate">{user.statusDescription || t(status.labelKey)}</span></>
                         : <Dash>{t("key")}</Dash>
                     : <SkeletonBar/>}
             </StatusCell>
@@ -289,7 +290,7 @@ export function PlayerDialog({user, now, onClose}: {
     const status = statusInfo(user.status);
 
     return (
-        <Overlay onClick={onClose}>
+        <div className="overlay" onClick={onClose}>
             <Dialog data-user-id={user.userId}
                     data-whitelisted={user.whitelisted ? "true" : "false"}
                     onClick={(event) => event.stopPropagation()}>
@@ -302,12 +303,12 @@ export function PlayerDialog({user, now, onClose}: {
                     <Badges>
                         {user.trust && <Trust $trust={user.trust}>{user.trust}</Trust>}
                         {user.whitelisted && <Whitelisted>{t("whitelisted")}</Whitelisted>}
-                        {user.local && <You>{t("you")}</You>}
+                        {user.local && <span className="badge badge--accent">{t("you")}</span>}
                     </Badges>
 
                     <Fields>
                         <FieldRow>
-                            <span>{t("profile")}</span>
+                            <span className="label">{t("profile")}</span>
                             <ProfileLink
                                 onClick={() => void openUrl(`https://vrchat.com/home/user/${user.userId}`)}
                                 title={t("open_on_vrchat_com")}
@@ -320,7 +321,7 @@ export function PlayerDialog({user, now, onClose}: {
                         <StatusField status={status} text={user.statusDescription} t={t}/>
                         {((user.threat ?? 0) > 0 || (user.threatReasons?.length ?? 0) > 0) && (
                             <FieldRow>
-                                <span>{t("threat")}</span>
+                                <span className="label">{t("threat")}</span>
                                 <ThreatLine>
                                     <ThreatBadge $score={user.threat ?? 0}>
                                         <AlertIcon size={10}/>
@@ -359,7 +360,7 @@ export function PlayerDialog({user, now, onClose}: {
 
                 <Close onClick={onClose} type="button">×</Close>
             </Dialog>
-        </Overlay>
+        </div>
     );
 }
 
@@ -375,8 +376,8 @@ function avatarName(user: InstanceUser, t: Translate): string {
 function Field({label, value}: { label: string; value: string }) {
     return (
         <FieldRow>
-            <span>{label}</span>
-            <code title={value}>{value}</code>
+            <span className="label">{label}</span>
+            <code className="truncate" title={value}>{value}</code>
         </FieldRow>
     );
 }
@@ -391,10 +392,10 @@ function StatusField({status, text, t}: {
 
     return (
         <FieldRow>
-            <span>{t("status")}</span>
+            <span className="label">{t("status")}</span>
             <StatusValue title={label}>
                 {status && <StatusDot $color={status.color}/>}
-                <code>{label}</code>
+                <code className="truncate">{label}</code>
             </StatusValue>
         </FieldRow>
     );
@@ -416,13 +417,13 @@ function useWorldThumbnail(worldId: string, thumbnail?: string): string {
 function statusInfo(status?: string): { labelKey: LocalizationKey; color: string } | null {
     switch (status) {
         case "active":
-            return {labelKey: "online", color: "#4ade80"};
+            return {labelKey: "online", color: "var(--success)"};
         case "join me":
-            return {labelKey: "join_me", color: "#60a5fa"};
+            return {labelKey: "join_me", color: "var(--info)"};
         case "ask me":
-            return {labelKey: "ask_me", color: "#fbbf24"};
+            return {labelKey: "ask_me", color: "var(--warning)"};
         case "busy":
-            return {labelKey: "busy", color: "#f87171"};
+            return {labelKey: "busy", color: "var(--danger-soft)"};
         case "offline":
             return {labelKey: "offline", color: "#94a3b8"};
         default:
@@ -556,77 +557,20 @@ function instanceTypeLabel(type: string | undefined,
 
 function EmptyState({title, hint, children}: { title: string; hint: string; children?: ReactNode }) {
     return (
-        <EmptyBox>
+        <div className="empty empty--fill">
             <UsersIcon size={28}/>
             <h2>{title}</h2>
             <p>{hint}</p>
             {children}
-        </EmptyBox>
+        </div>
     );
 }
 
-const Page = styled.div`
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 14px;
-    min-height: 0;
-`;
-
-const Notice = styled.div`
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 14px;
-    border: 1px solid rgba(251, 191, 36, 0.35);
-    border-radius: var(--radius-md);
-    background: rgba(251, 191, 36, 0.08);
-`;
-
-const NoticeText = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-
-    strong {
-        font-size: 12px;
-        color: #fbbf24;
-    }
-
-    span {
-        font-size: 11px;
-        line-height: 1.5;
-        color: var(--text-secondary);
-    }
-`;
-
-const NoticeButton = styled.button`
-    flex-shrink: 0;
-    padding: 7px 12px;
-    border: 1px solid rgba(251, 191, 36, 0.45);
-    border-radius: var(--radius-sm);
-    background: rgba(251, 191, 36, 0.12);
-    color: #fbbf24;
-    font: inherit;
-    font-size: 11px;
-    cursor: pointer;
-
-    &:hover {
-        background: rgba(251, 191, 36, 0.2);
-    }
-`;
-
-const Summary = styled.section`
+const Summary = styled.section.attrs({className: "card card--flush card--static"})`
     display: flex;
     align-items: stretch;
     justify-content: space-between;
     gap: 18px;
-    overflow: hidden;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
 `;
 
 const World = styled.div<{ $src?: string }>`
@@ -676,10 +620,7 @@ const WorldText = styled.div`
     padding: 14px 16px;
 `;
 
-const WorldName = styled.h2<{ $link: boolean }>`
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+const WorldName = styled.h2.attrs({className: "truncate"})<{ $link: boolean }>`
     font-size: 16px;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -690,14 +631,6 @@ const WorldName = styled.h2<{ $link: boolean }>`
     }
 `;
 
-const Label = styled.span`
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-`;
-
 const InstanceRow = styled.div`
     display: flex;
     align-items: center;
@@ -705,25 +638,9 @@ const InstanceRow = styled.div`
     min-width: 0;
 `;
 
-const InstanceBadge = styled.span`
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 2px 8px;
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: 10px;
-`;
-
-const AgeGate = styled.span`
+const AgeGate = styled.span.attrs({className: "badge badge--danger"})`
     padding: 0 4px;
-    border-radius: 3px;
-    background: rgba(248, 113, 113, 0.16);
-    color: #fca5a5;
-    font-size: 9px;
+    border-radius: var(--radius-xs);
 `;
 
 const Flag = styled.span`
@@ -731,7 +648,7 @@ const Flag = styled.span`
     width: 15px;
     height: 10px;
     flex-shrink: 0;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     overflow: hidden;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 
@@ -772,15 +689,11 @@ const Count = styled.div`
     }
 `;
 
-const ListCard = styled.section`
+const ListCard = styled.section.attrs({className: "card card--flush card--static"})`
     display: flex;
     flex: 1;
     flex-direction: column;
     min-height: 0;
-    overflow: hidden;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
 `;
 
 /** The shared column grid, so the instance list and the request list line up. */
@@ -789,21 +702,12 @@ export const userGridColumns = (showTime: boolean): string =>
         ? "34px minmax(110px, 1.1fr) 0.7fr 0.9fr 1.6fr 0.8fr minmax(64px, 0.5fr)"
         : "34px minmax(110px, 1.1fr) 0.7fr 0.9fr 1.6fr 0.8fr";
 
-const ListHeader = styled.div`
+const ListHeader = styled.div.attrs({className: "list-head"})`
     display: grid;
     grid-template-columns: ${userGridColumns(true)};
     gap: 8px;
     padding: 10px 16px;
     border-bottom: 1px solid var(--border-color);
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-
-    span {
-        white-space: nowrap;
-    }
 
     span:nth-last-child(2) {
         text-align: center;
@@ -814,22 +718,16 @@ const ListHeader = styled.div`
     }
 `;
 
-const Rows = styled.div`
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-`;
-
 function toneBackground(tone: RowTone, hover = false): string {
     switch (tone) {
         case "self":
-            return hover ? "rgba(167, 139, 250, 0.16)" : "rgba(167, 139, 250, 0.09)";
+            return hover ? "var(--accent-wash-hover)" : "var(--accent-tint)";
         case "friend":
             return hover ? "rgba(255, 204, 0, 0.16)" : "rgba(255, 204, 0, 0.09)";
         case "white":
             return hover ? "rgba(255, 255, 255, 0.16)" : "rgba(255, 255, 255, 0.10)";
         default:
-            return hover ? "rgba(167, 139, 250, 0.06)" : "transparent";
+            return hover ? "var(--accent-faint)" : "transparent";
     }
 }
 
@@ -873,7 +771,7 @@ const Row = styled.div<{ $tone: RowTone; $threat: number; $showTime: boolean; $d
     gap: 8px;
     align-items: center;
     padding: 8px 16px;
-    opacity: ${({$dim}) => $dim ? 0.55 : 1};
+    opacity: ${({$dim}) => $dim ? "var(--disabled-opacity)" : 1};
     background: ${({$tone, $threat}) => $tone === "threat" ? threatBackground($threat) : toneBackground($tone)};
     border-left: 2px solid ${({$tone, $threat}) => toneBorder($tone, $threat)};
     border-bottom: 1px solid var(--border-color);
@@ -895,57 +793,22 @@ const AvatarCell = styled.span`
     justify-content: flex-start;
 `;
 
-const AvatarLarge = styled.span<{ $src?: string }>`
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: var(--bg-primary) center / cover no-repeat;
+const AvatarLarge = styled.span.attrs({className: "avatar"})<{ $src?: string }>`
     background-image: ${({$src}) => $src ? `url("${$src}")` : "none"};
-    box-shadow: inset 0 0 0 1px var(--border-color);
-`;
-
-/** The row is still loading; a quiet pulse reads better than a row full of dashes. */
-const pulse = keyframes`
-    0%, 100% {
-        opacity: 0.25;
-    }
-    50% {
-        opacity: 0.65;
-    }
 `;
 
 /** The placeholder while a profile (and with it the picture) has not arrived yet. */
-const SkeletonCircle = styled.span`
+const SkeletonCircle = styled.span.attrs({className: "skeleton"})`
     width: 34px;
     height: 34px;
-    border-radius: 50%;
-    background: var(--text-muted);
-    animation: ${pulse} 1.4s ease-in-out infinite;
+    border-radius: var(--radius-pill);
 `;
 
-/** A loaded profile without a picture still gets a stable, readable avatar. */
-const AvatarInitial = styled.span`
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: var(--bg-primary);
-    box-shadow: inset 0 0 0 1px var(--border-color);
-    color: var(--text-muted);
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-`;
-
-const SkeletonBar = styled.span`
+const SkeletonBar = styled.span.attrs({className: "skeleton"})`
     display: block;
     width: 62%;
     height: 8px;
-    border-radius: 999px;
-    background: var(--text-muted);
-    animation: ${pulse} 1.4s ease-in-out infinite;
+    border-radius: var(--radius-pill);
 `;
 
 const TrustCell = styled.span`
@@ -981,40 +844,16 @@ const NameText = styled.span`
     align-items: center;
     gap: 7px;
     min-width: 0;
-
-    > span:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
 `;
 
-const Pronoun = styled.span`
+const Pronoun = styled.span.attrs({className: "badge badge--info truncate"})`
     display: inline-block;
     max-width: 100%;
-    overflow: hidden;
-    padding: 1px 6px;
-    border-radius: 999px;
-    background: rgba(96, 165, 250, 0.12);
-    color: #93c5fd;
-    font-family: var(--font-mono);
-    font-size: 9px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 `;
 
-const ThreatBadge = styled.span<{ $score: number }>`
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 1px 6px;
-    border-radius: 999px;
+const ThreatBadge = styled.span.attrs({className: "badge"})<{ $score: number }>`
     background: ${({$score}) => threatTint($score)};
     color: ${({$score}) => threatColor($score)};
-    font-family: var(--font-mono);
-    font-size: 9px;
-    font-weight: 600;
-    white-space: nowrap;
 `;
 
 const ThreatLine = styled.div`
@@ -1032,16 +871,9 @@ const ThreatReasons = styled.div`
 `;
 
 /** A signal, coloured by whether it raised or lowered the score. */
-const ThreatReasonChip = styled.span<{ $up: boolean }>`
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: ${({$up}) => $up ? "rgba(248, 113, 113, 0.16)" : "rgba(74, 222, 128, 0.16)"};
-    color: ${({$up}) => $up ? "#fca5a5" : "#86efac"};
-    font-family: var(--font-mono);
-    font-size: 10px;
+const ThreatReasonChip = styled.span.attrs({className: "badge"})<{ $up: boolean }>`
+    background: ${({$up}) => $up ? "var(--danger-tint-strong)" : "var(--success-tint)"};
+    color: ${({$up}) => $up ? "var(--danger-soft)" : "var(--success-soft)"};
     line-height: 1.6;
 
     b {
@@ -1049,13 +881,9 @@ const ThreatReasonChip = styled.span<{ $up: boolean }>`
     }
 `;
 
-const Whitelisted = styled.span`
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
-    font-family: var(--font-mono);
-    font-size: 9px;
+const Whitelisted = styled.span.attrs({className: "badge"})`
+    background: var(--veil-strong);
+    color: var(--text-primary);
 `;
 
 const StatusCell = styled.span`
@@ -1066,19 +894,9 @@ const StatusCell = styled.span`
     font-size: 11px;
     color: var(--text-secondary);
     white-space: nowrap;
-
-    span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
 `;
 
-const StatusDot = styled.span<{ $color: string }>`
-    width: 8px;
-    height: 8px;
-    flex-shrink: 0;
-    border-radius: 50%;
+const StatusDot = styled.span.attrs({className: "dot"})<{ $color: string }>`
     background: ${({$color}) => $color};
     box-shadow: 0 0 6px ${({$color}) => $color};
 `;
@@ -1088,45 +906,20 @@ const StatusValue = styled.div`
     align-items: center;
     gap: 6px;
     min-width: 0;
-
-    code {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
 `;
 
-const PlatformCell = styled.span`
-    overflow: hidden;
+const PlatformCell = styled.span.attrs({className: "truncate"})`
     text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     color: var(--text-secondary);
     font-size: 11px;
 `;
 
-const Trust = styled.span<{ $trust: string }>`
+const Trust = styled.span.attrs({className: "badge truncate"})<{ $trust: string }>`
     display: inline-block;
     max-width: 100%;
-    overflow: hidden;
-    padding: 1px 6px;
     flex-shrink: 0;
-    border-radius: 999px;
     background: ${({$trust}) => trustBackground($trust)};
     color: ${({$trust}) => trustColor($trust)};
-    font-family: var(--font-mono);
-    font-size: 9px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-`;
-
-const You = styled.span`
-    padding: 1px 6px;
-    border-radius: 999px;
-    background: rgba(167, 139, 250, 0.16);
-    color: var(--accent-primary);
-    font-family: var(--font-mono);
-    font-size: 9px;
 `;
 
 /** VRChat's trust tags, in the colours the site uses for them. */
@@ -1135,13 +928,13 @@ function trustColor(trust: string) {
         case "Trusted User":
             return "#c4b5fd";
         case "Known User":
-            return "#93c5fd";
+            return "var(--info-soft)";
         case "user":
-            return "#86efac";
+            return "var(--success-soft)";
         case "new_user":
             return "#fcd34d";
         case "nuisance":
-            return "#fb7185";
+            return "var(--danger)";
         default:
             return "#94a3b8";
     }
@@ -1150,15 +943,15 @@ function trustColor(trust: string) {
 function trustBackground(trust: string) {
     switch (trust) {
         case "Trusted User":
-            return "rgba(167, 139, 250, 0.16)";
+            return "var(--accent-wash-hover)";
         case "Known User":
-            return "rgba(96, 165, 250, 0.16)";
+            return "var(--info-tint)";
         case "user":
-            return "rgba(74, 222, 128, 0.14)";
+            return "var(--success-tint)";
         case "new_user":
             return "rgba(250, 204, 21, 0.14)";
         case "nuisance":
-            return "rgba(251, 113, 133, 0.16)";
+            return "var(--danger-tint-strong)";
         default:
             return "rgba(148, 163, 184, 0.14)";
     }
@@ -1171,31 +964,15 @@ const Time = styled.span`
     font-size: 10.5px;
 `;
 
-const Overlay = styled.div`
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: rgba(6, 4, 12, 0.72);
-    backdrop-filter: blur(3px);
-`;
-
-const Dialog = styled.div`
+const Dialog = styled.div.attrs({className: "dialog"})`
     position: relative;
-    display: flex;
+    flex-direction: row;
     gap: 22px;
     width: 100%;
     max-width: 700px;
     max-height: 100%;
     overflow-y: auto;
     padding: 22px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 `;
 
 const Portrait = styled.div<{ $src?: string }>`
@@ -1243,18 +1020,7 @@ const FieldRow = styled.div`
     flex-direction: column;
     gap: 2px;
 
-    span {
-        font-size: 9px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--text-muted);
-    }
-
     code {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
         color: var(--text-secondary);
         font-family: var(--font-mono);
         font-size: 11px;
@@ -1262,31 +1028,11 @@ const FieldRow = styled.div`
     }
 `;
 
-const ProfileLink = styled.button`
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+const ProfileLink = styled.button.attrs({className: "btn btn--ghost btn--sm"})`
     align-self: flex-start;
-    padding: 4px 9px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: 10.5px;
-    cursor: pointer;
-
-    svg {
-        flex-shrink: 0;
-    }
-
-    &:hover {
-        border-color: var(--border-color-hover);
-        color: var(--accent-primary);
-    }
 `;
 
-const Bio = styled.p`
+const Bio = styled.p.attrs({className: "wrap-anywhere"})`
     margin-top: 2px;
     padding: 8px 10px;
     border: 1px solid var(--border-color);
@@ -1296,60 +1042,16 @@ const Bio = styled.p`
     font-size: 11px;
     line-height: 1.55;
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
     user-select: text;
 `;
 
-const Close = styled.button`
+const Close = styled.button.attrs({className: "btn btn--icon"})`
     position: absolute;
     top: 10px;
     right: 10px;
     width: 26px;
     height: 26px;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--text-muted);
+    border-radius: var(--radius-pill);
     font-size: 18px;
     line-height: 1;
-    cursor: pointer;
-
-    &:hover {
-        background: var(--bg-card-hover);
-        color: var(--text-primary);
-    }
-`;
-
-const EmptyRow = styled.div`
-    padding: 32px;
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 12px;
-`;
-
-const EmptyBox = styled.div`
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 30px;
-    text-align: center;
-
-    svg {
-        color: var(--text-muted);
-    }
-
-    h2 {
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    p {
-        max-width: 460px;
-        font-size: 12px;
-        line-height: 1.65;
-        color: var(--text-muted);
-    }
 `;

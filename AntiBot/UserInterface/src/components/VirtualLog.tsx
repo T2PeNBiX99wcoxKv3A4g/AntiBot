@@ -168,10 +168,7 @@ function findRow(offsets: number[], offset: number): number {
     return Math.min(low, Math.max(0, offsets.length - 2));
 }
 
-const Viewport = styled.div`
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
+const Viewport = styled.div.attrs({className: "scroll-y"})`
     /* The view is pinned to the bottom by script; the browser's own anchoring would fight it. */
     overflow-anchor: none;
     font-family: var(--font-mono);

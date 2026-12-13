@@ -16,8 +16,8 @@ export function AttributionBrowser() {
                         onClick={() => setSelected(entry)}
                         type="button"
                     >
-                        <strong>{entry.name}</strong>
-                        <span>{[entry.version, entry.license].filter(Boolean).join(" · ")}</span>
+                        <strong className="truncate">{entry.name}</strong>
+                        <span className="truncate">{[entry.version, entry.license].filter(Boolean).join(" · ")}</span>
                     </IndexItem>
                 ))}
             </Index>
@@ -53,38 +53,29 @@ const Index = styled.div`
     background: var(--bg-input);
 `;
 
-const IndexItem = styled.button<{ $active: boolean }>`
+const IndexItem = styled.button.attrs<{ $active: boolean }>((props) => ({
+    className: props.$active ? "row is-selected" : "row",
+}))`
     display: flex;
     flex-direction: column;
     gap: 1px;
     padding: 6px 8px;
     border: 1px solid transparent;
-    border-radius: 6px;
-    background: ${({$active}) => $active ? "rgba(167, 139, 250, 0.14)" : "transparent"};
+    border-radius: var(--radius-sm);
     color: var(--text-primary);
     font: inherit;
     text-align: left;
     cursor: pointer;
 
     strong {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
         font-size: 11px;
         font-weight: 600;
     }
 
     span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
         font-family: var(--font-mono);
         font-size: 9px;
         color: var(--text-muted);
-    }
-
-    &:hover {
-        background: var(--bg-card-hover);
     }
 `;
 

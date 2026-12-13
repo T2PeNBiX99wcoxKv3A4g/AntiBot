@@ -434,7 +434,7 @@ function UnlockPanel({account, busy, error, onUnlock, onCancel}: {
     };
 
     return (
-        <StorageOverlay>
+        <div className="overlay">
             <StoragePanel aria-modal="true" role="dialog">
                 <CardHead>
                     <KeyIcon size={20}/>
@@ -468,7 +468,7 @@ function UnlockPanel({account, busy, error, onUnlock, onCancel}: {
                     </Actions>
                 </Form>
             </StoragePanel>
-        </StorageOverlay>
+        </div>
     );
 }
 
@@ -507,8 +507,8 @@ function LoginForm({auth, busy, error, run, onSignedIn, onSignInSaved, onForgetS
                             <Logo>
                                 <UserIcon size={22}/>
                             </Logo>
-                            <h1>{t("sign_in_to_vr_chat")}</h1>
-                            <p>{t("use_your_vr_chat_account_or_scan_the_code_instead")}</p>
+                            <h1 className="page-title">{t("sign_in_to_vr_chat")}</h1>
+                            <p className="page-subtitle">{t("use_your_vr_chat_account_or_scan_the_code_instead")}</p>
                         </LoginHead>
 
                         <Form onSubmit={submit}>
@@ -623,9 +623,10 @@ function TwoFactorForm({auth, busy, error, run, onCancel}: {
                 <Form onSubmit={submit}>
                     <Field>
                         <Label htmlFor="code">{t(methodHint(method))}</Label>
-                        <Input
+                        <input
                             autoComplete="one-time-code"
                             autoFocus
+                            className="input input--lg"
                             id="code"
                             inputMode="numeric"
                             onChange={(event) => setCode(event.target.value)}
@@ -758,17 +759,17 @@ function Profile({auth, busy, error, run}: {
 function statusInfo(status?: string): { labelKey: LocalizationKey; color: string } | null {
     switch (status) {
         case "active":
-            return {labelKey: "online", color: "#4ade80"};
+            return {labelKey: "online", color: "var(--success)"};
         case "join me":
-            return {labelKey: "join_me", color: "#60a5fa"};
+            return {labelKey: "join_me", color: "var(--info)"};
         case "ask me":
-            return {labelKey: "ask_me", color: "#fbbf24"};
+            return {labelKey: "ask_me", color: "var(--warning)"};
         case "busy":
-            return {labelKey: "busy", color: "#f87171"};
+            return {labelKey: "busy", color: "var(--danger-soft)"};
         case "offline":
-            return {labelKey: "offline", color: "#94a3b8"};
+            return {labelKey: "offline", color: "var(--text-muted)"};
         default:
-            return status && status.length > 0 ? {labelKey: status as LocalizationKey, color: "#94a3b8"} : null;
+            return status && status.length > 0 ? {labelKey: status as LocalizationKey, color: "var(--text-muted)"} : null;
     }
 }
 
@@ -779,8 +780,9 @@ function UsernameInput({value, onChange}: { value: string; onChange: (value: str
 
     return (
         <PasswordWrap>
-            <Input
+            <input
                 autoComplete="username"
+                className="input input--lg"
                 id="username"
                 onChange={(event) => onChange(event.target.value)}
                 placeholder={t("username")}
@@ -812,9 +814,10 @@ function PasswordInput({id, value, onChange, placeholder = "••••••�
 
     return (
         <PasswordWrap>
-            <Input
+            <input
                 autoComplete={autoComplete}
                 autoFocus={autoFocus}
+                className="input input--lg"
                 id={id}
                 onChange={(event) => onChange(event.target.value)}
                 placeholder={placeholder}
@@ -918,7 +921,7 @@ function StorageChoice({auth, busy, error, run}: {
     }
 
     return (
-        <StorageOverlay>
+        <div className="overlay">
             <StoragePanel aria-modal="true" role="dialog">
                 <CardHead>
                     <ShieldIcon size={20}/>
@@ -939,7 +942,7 @@ function StorageChoice({auth, busy, error, run}: {
                     >
                         <OptionHead>
                             <strong>{t("software_key")}</strong>
-                            <Tag>{t("obfuscation")}</Tag>
+                            <span className="badge">{t("obfuscation")}</span>
                             <Safety $tone="weak">{t("weak")}</Safety>
                             <Platforms>{t("linux")}</Platforms>
                         </OptionHead>
@@ -954,7 +957,7 @@ function StorageChoice({auth, busy, error, run}: {
                     >
                         <OptionHead>
                             <strong>{systemName}</strong>
-                            <Tag>{t("encrypted")}</Tag>
+                            <span className="badge">{t("encrypted")}</span>
                             <Safety $tone="fair">{t("fair")}</Safety>
                             <Platforms>
                                 {systemName === "Windows DPAPI" ? t("windows") :
@@ -976,7 +979,7 @@ function StorageChoice({auth, busy, error, run}: {
                     >
                         <OptionHead>
                             <strong>{t("tpm")}</strong>
-                            <Tag>{t("no_prompt")}</Tag>
+                            <span className="badge">{t("no_prompt")}</span>
                             <Safety $tone="good">{t("good")}</Safety>
                             <Platforms>{t("windows_linux")}</Platforms>
                         </OptionHead>
@@ -991,7 +994,7 @@ function StorageChoice({auth, busy, error, run}: {
                     >
                         <OptionHead>
                             <strong>{t("windows_hello")}</strong>
-                            <Tag>{t("pin_biometrics")}</Tag>
+                            <span className="badge">{t("pin_biometrics")}</span>
                             <Safety $tone="strong">{t("strong")}</Safety>
                             <Platforms>{t("windows")}</Platforms>
                         </OptionHead>
@@ -1001,7 +1004,7 @@ function StorageChoice({auth, busy, error, run}: {
                     <Option $active={mode === "password"} onClick={() => setMode("password")} type="button">
                         <OptionHead>
                             <strong>{t("password")}</strong>
-                            <Tag>{t("asks_every_launch")}</Tag>
+                            <span className="badge">{t("asks_every_launch")}</span>
                             <Safety $tone="strong">{t("strong")}</Safety>
                             <Platforms>{t("windows_linux")}</Platforms>
                         </OptionHead>
@@ -1011,7 +1014,7 @@ function StorageChoice({auth, busy, error, run}: {
                     <Option $active={mode === "none"} onClick={() => setMode("none")} type="button">
                         <OptionHead>
                             <strong>{t("do_not_remember")}</strong>
-                            <Tag>{t("nothing_on_disk")}</Tag>
+                            <span className="badge">{t("nothing_on_disk")}</span>
                             <Safety $tone="safest">{t("safest")}</Safety>
                             <Platforms>{t("windows_linux")}</Platforms>
                         </OptionHead>
@@ -1045,7 +1048,7 @@ function StorageChoice({auth, busy, error, run}: {
                     </Primary>
                 </Actions>
             </StoragePanel>
-        </StorageOverlay>
+        </div>
     );
 }
 
@@ -1205,12 +1208,7 @@ function storageLabel(storage: AuthStorage): LocalizationKey {
     }
 }
 
-const Page = styled.div<{ $wide?: boolean }>`
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 16px;
-    min-height: 0;
+const Page = styled.div.attrs({className: "page"})<{ $wide?: boolean }>`
     max-width: ${({$wide}) => ($wide ? "none" : "720px")};
     overflow: auto;
 `;
@@ -1224,21 +1222,16 @@ const AuthStage = styled.div`
     overflow: auto;
 `;
 
-const Card = styled.section`
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+const Card = styled.section.attrs({className: "card card--stack"})`
     padding: 20px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
 `;
 
 /** A single-column card for the steps after the password, such as the second factor. */
-const NarrowCard = styled(Card)`
+const NarrowCard = styled.section.attrs({className: "card card--stack"})`
     width: 100%;
     max-width: 420px;
     margin: auto;
+    padding: 20px;
 `;
 
 /** Stacks the saved-account list above the sign-in card; the wrapper is what is centred. */
@@ -1251,17 +1244,15 @@ const LoginWrap = styled.div`
     margin: auto;
 `;
 
-const LoginCard = styled.section`
+/** The sign-in surface: two columns on a card that floats over the centred stage. */
+const LoginCard = styled.section.attrs({className: "card card--flush"})`
     display: grid;
     grid-template-columns: minmax(0, 1fr) 272px;
     width: 100%;
     max-width: 640px;
     margin: 0;
-    overflow: hidden;
-    border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
-    background: var(--bg-card);
-    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--elev-3);
     backdrop-filter: blur(10px);
 
     @media (max-width: 860px) {
@@ -1281,18 +1272,6 @@ const LoginHead = styled.div`
     display: flex;
     flex-direction: column;
     gap: 10px;
-
-    h1 {
-        font-size: 20px;
-        font-weight: 600;
-        letter-spacing: -0.02em;
-    }
-
-    p {
-        font-size: 12px;
-        line-height: 1.55;
-        color: var(--text-secondary);
-    }
 `;
 
 const Logo = styled.div`
@@ -1301,8 +1280,8 @@ const Logo = styled.div`
     justify-content: center;
     width: 40px;
     height: 40px;
-    border-radius: 12px;
-    background: rgba(167, 139, 250, 0.14);
+    border-radius: var(--radius-md);
+    background: var(--accent-wash);
     color: var(--accent-primary);
 `;
 
@@ -1312,7 +1291,7 @@ const QrSide = styled.div`
     gap: 16px;
     padding: 30px 24px;
     border-left: 1px solid var(--border-color);
-    background: rgba(255, 255, 255, 0.015);
+    background: var(--veil-subtle);
 
     h2 {
         font-size: 13px;
@@ -1351,7 +1330,7 @@ const QrFrame = styled.div<{ $dim: boolean }>`
     padding: 10px;
     border-radius: var(--radius-md);
     background: #fff;
-    opacity: ${({$dim}) => ($dim ? 0.4 : 1)};
+    opacity: ${({$dim}) => ($dim ? "var(--disabled-opacity)" : 1)};
     transition: opacity 0.15s ease;
 `;
 
@@ -1364,28 +1343,18 @@ const QrEmpty = styled.span`
     text-align: center;
 `;
 
-const QrStatus = styled.p`
+const QrStatus = styled.p.attrs({className: "caption caption--mono"})`
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
     flex-wrap: wrap;
+    gap: 8px;
     min-height: 16px;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: var(--text-muted);
     text-align: center;
 `;
 
-const LinkButton = styled.button`
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--accent-primary);
-    font: inherit;
+const LinkButton = styled.button.attrs({className: "link-button"})`
     font-size: 10px;
-    text-decoration: underline;
-    cursor: pointer;
 `;
 
 const CardHead = styled.div`
@@ -1424,34 +1393,16 @@ const Field = styled.div`
 `;
 
 /** The two per-account sign-in options, between the password and the submit button. */
-const LoginOptions = styled.div`
+const LoginOptions = styled.div.attrs({className: "card--flat card--static"})`
     display: flex;
     flex-direction: column;
     gap: 10px;
     padding: 12px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, 0.015);
 `;
 
 const Label = styled.label`
     font-size: 11px;
     color: var(--text-secondary);
-`;
-
-const Input = styled.input`
-    padding: 9px 11px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    font: inherit;
-    font-size: 13px;
-
-    &:focus {
-        outline: 2px solid var(--border-color-focus);
-        outline-offset: 1px;
-    }
 `;
 
 const Actions = styled.div`
@@ -1460,46 +1411,23 @@ const Actions = styled.div`
     gap: 10px;
 `;
 
-const buttonBase = styled.button<{ $primary?: boolean }>`
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 8px 14px;
-    border: 1px solid ${({$primary}) => $primary ? "transparent" : "var(--border-color)"};
-    border-radius: var(--radius-sm);
-    background: ${({$primary}) => $primary ? "var(--accent-primary)" : "transparent"};
-    color: ${({$primary}) => $primary ? "#0b0714" : "var(--text-primary)"};
-    font: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
+/** The two tones of the page's actions; `.btn` carries the shape, padding and hover. */
+const Primary = styled.button.attrs({className: "btn btn--primary"})``;
+const Secondary = styled.button.attrs({className: "btn btn--ghost"})``;
 
-    &:disabled {
-        opacity: 0.5;
-        cursor: default;
-    }
-
-    &:hover:not(:disabled) {
-        background: ${({$primary}) => $primary ? "var(--accent-primary)" : "var(--bg-card-hover)"};
-    }
-`;
-
-const Primary = styled(buttonBase).attrs({$primary: true})``;
-const Secondary = styled(buttonBase).attrs({$primary: false})``;
-
-/** The one call to action of a sign-in step, so it spans the form like a normal login page. */
-const Submit = styled(Primary)`
+/** The one call to action of a sign-in step, so it reads as the way out of the form. */
+const Submit = styled.button.attrs({className: "btn btn--primary"})`
     justify-content: center;
     padding: 10px 14px;
 `;
 
 /** Pushes the sign-out button to the far side of the profile card. */
-const SignOut = styled(Secondary)`
+const SignOut = styled.button.attrs({className: "btn btn--ghost"})`
     margin-left: auto;
 `;
 
 /** A secondary action under a full-width submit, kept narrow instead of spanning the form. */
-const SecondaryInline = styled(Secondary)`
+const SecondaryInline = styled.button.attrs({className: "btn btn--ghost"})`
     align-self: center;
 `;
 
@@ -1508,35 +1436,24 @@ const MethodRow = styled.div`
     gap: 8px;
 `;
 
-const Method = styled.button<{ $active: boolean }>`
+/** The second-factor chooser: a `.chip` per method, the current one filled. */
+const Method = styled.button.attrs<{ $active: boolean }>((props) => ({
+    className: props.$active ? "chip is-active" : "chip",
+}))`
     padding: 6px 11px;
-    border: 1px solid ${({$active}) => $active ? "var(--accent-primary)" : "var(--border-color)"};
-    border-radius: 999px;
-    background: ${({$active}) => $active ? "rgba(167, 139, 250, 0.12)" : "transparent"};
-    color: ${({$active}) => $active ? "var(--text-primary)" : "var(--text-secondary)"};
-    font: inherit;
-    font-size: 11px;
-    cursor: pointer;
 `;
 
 const ErrorText = styled.p`
     font-size: 12px;
-    color: #f87171;
+    color: var(--danger-soft);
 `;
 
 /** The saved session stopped working; shown above the sign-in/account panels. */
-const SessionNotice = styled.div`
-    display: flex;
-    align-items: center;
+const SessionNotice = styled.div.attrs({className: "banner banner--warning"})`
+    justify-content: flex-start;
     gap: 8px;
     margin-bottom: 16px;
-    padding: 10px 12px;
-    border: 1px solid rgba(251, 191, 36, 0.32);
-    border-radius: 10px;
-    background: rgba(251, 191, 36, 0.08);
-    color: #fbbf24;
     font-size: 12px;
-    line-height: 1.4;
 
     svg {
         flex-shrink: 0;
@@ -1544,69 +1461,41 @@ const SessionNotice = styled.div`
 `;
 
 /** The shortcut in the expiry notice, so the rejected session is never tried again. */
-const NoticeSignIn = styled(buttonBase)`
+const NoticeSignIn = styled.button.attrs({className: "banner__action"})`
     margin-left: auto;
-    flex-shrink: 0;
-    padding: 5px 10px;
-    border-color: rgba(251, 191, 36, 0.45);
-    color: #fbbf24;
-    font-size: 11px;
 
-    &:hover:not(:disabled) {
-        background: rgba(251, 191, 36, 0.14);
+    &:disabled {
+        opacity: var(--disabled-opacity);
+        cursor: default;
     }
 `;
 
-const Note = styled.p`
-    font-size: 11px;
+const Note = styled.p.attrs({className: "caption"})`
     line-height: 1.5;
-    color: var(--text-muted);
 `;
 
 /** The collapsed state of the storage choice: only the current mode and a way to change it. */
-const SavedRow = styled.div`
+const SavedRow = styled.div.attrs({className: "card--flat card--static"})`
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     padding: 10px 12px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-primary);
 `;
 
-const SavedValue = styled.span`
-    font-family: var(--font-mono);
+const SavedValue = styled.span.attrs({className: "caption--mono"})`
     font-size: 11px;
     color: var(--text-secondary);
 `;
 
 /** The storage choices are a modal page: it can only be left by saving. */
-const StorageOverlay = styled.div`
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: rgba(6, 4, 12, 0.72);
-    backdrop-filter: blur(3px);
-`;
-
-const StoragePanel = styled.section`
-    display: flex;
-    flex-direction: column;
+const StoragePanel = styled.section.attrs({className: "dialog"})`
     gap: 16px;
     width: 100%;
     max-width: 620px;
     max-height: 100%;
     overflow-y: auto;
     padding: 20px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 `;
 
 const ProfileRow = styled.div`
@@ -1615,14 +1504,8 @@ const ProfileRow = styled.div`
     gap: 16px;
 `;
 
-const Avatar = styled.div<{ $src?: string }>`
-    width: 64px;
-    height: 64px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: var(--bg-primary) center / cover no-repeat;
+const Avatar = styled.div.attrs({className: "avatar avatar--lg"})<{ $src?: string }>`
     background-image: ${({$src}) => $src ? `url("${$src}")` : "none"};
-    box-shadow: inset 0 0 0 1px var(--border-color);
 `;
 
 const List = styled.div`
@@ -1631,41 +1514,27 @@ const List = styled.div`
     gap: 6px;
 `;
 
-const AccountRow = styled.div<{ $active: boolean; $clickable: boolean }>`
+/** An account in the list: `.row` reacts to the pointer, `.is-selected` marks the signed-in one. */
+const AccountRow = styled.div.attrs<{ $active: boolean; $clickable: boolean }>((props) => ({
+    className: props.$active ? "row is-selected" : "row",
+}))`
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 8px 10px;
-    border: 1px solid ${({$active}) => $active ? "var(--accent-primary)" : "var(--border-color)"};
+    border: 1px solid var(--border-color);
     border-radius: var(--radius-sm);
-    background: ${({$active}) => $active ? "rgba(167, 139, 250, 0.08)" : "var(--bg-primary)"};
+    background: var(--bg-primary);
     cursor: ${({$clickable}) => $clickable ? "pointer" : "default"};
 
-    ${({$clickable}) => $clickable && `
-        &:hover {
-            background: var(--bg-card-hover);
-        }
-    `}
     &:focus-visible {
         outline: 2px solid var(--border-color-focus);
-        outline-offset: 1px;
+        outline-offset: 2px;
     }
 `;
 
-const AvatarSmall = styled.div<{ $src?: string }>`
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: var(--bg-card) center / cover no-repeat;
+const AvatarSmall = styled.div.attrs({className: "avatar"})<{ $src?: string }>`
     background-image: ${({$src}) => $src ? `url("${$src}")` : "none"};
-    box-shadow: inset 0 0 0 1px var(--border-color);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-secondary);
 `;
 
 const RowText = styled.div`
@@ -1696,14 +1565,8 @@ const RowActions = styled.div`
     margin-left: auto;
 `;
 
-const ActiveTag = styled.span`
+const ActiveTag = styled.span.attrs({className: "badge badge--accent"})`
     margin-left: auto;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: rgba(167, 139, 250, 0.14);
-    color: var(--accent-primary);
-    font-family: var(--font-mono);
-    font-size: 9px;
 `;
 
 const Identity = styled.div`
@@ -1729,32 +1592,15 @@ const StatusLine = styled.div`
     gap: 6px;
 `;
 
-const StatusDot = styled.span<{ $color: string }>`
-    width: 8px;
-    height: 8px;
-    flex-shrink: 0;
-    border-radius: 50%;
+const StatusDot = styled.span.attrs({className: "dot"})<{ $color: string }>`
     background: ${({$color}) => $color};
     box-shadow: 0 0 6px ${({$color}) => $color};
 `;
 
-const IconButton = styled.button`
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+const IconButton = styled.button.attrs({className: "btn btn--icon"})`
     width: 22px;
     height: 22px;
     flex-shrink: 0;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-
-    &:hover {
-        background: var(--bg-card-hover);
-        color: var(--text-primary);
-    }
 `;
 
 const PasswordWrap = styled.div`
@@ -1767,10 +1613,12 @@ const PasswordWrap = styled.div`
     }
 `;
 
-const PasswordReveal = styled(IconButton)`
+const PasswordReveal = styled.button.attrs({className: "btn btn--icon"})`
     position: absolute;
     top: 50%;
     right: 6px;
+    width: 22px;
+    height: 22px;
     transform: translateY(-50%);
 `;
 
@@ -1780,19 +1628,22 @@ const Options = styled.div`
     gap: 8px;
 `;
 
-const Option = styled.button<{ $active: boolean; $disabled?: boolean }>`
+/** A storage mode: a `.row` that carries its own padding because it holds a description. */
+const Option = styled.button.attrs<{ $active: boolean; $disabled?: boolean }>((props) => ({
+    className: props.$active ? "row is-selected" : "row",
+}))`
     display: flex;
     flex-direction: column;
     gap: 6px;
     padding: 12px 14px;
     border: 1px solid ${({$active}) => $active ? "var(--accent-primary)" : "var(--border-color)"};
     border-radius: var(--radius-sm);
-    background: ${({$active}) => $active ? "rgba(167, 139, 250, 0.08)" : "transparent"};
+    background: transparent;
     color: var(--text-primary);
     font: inherit;
     text-align: left;
     cursor: ${({$disabled}) => $disabled ? "not-allowed" : "pointer"};
-    opacity: ${({$disabled}) => $disabled ? 0.5 : 1};
+    opacity: ${({$disabled}) => $disabled ? "var(--disabled-opacity)" : 1};
     filter: ${({$disabled}) => $disabled ? "grayscale(1)" : "none"};
 
     p {
@@ -1813,61 +1664,44 @@ const OptionHead = styled.div`
     }
 `;
 
-const Tag = styled.span`
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: var(--bg-primary);
-    font-family: var(--font-mono);
-    font-size: 9px;
-    color: var(--text-muted);
-`;
-
-const Platforms = styled.span`
+const Platforms = styled.span.attrs({className: "badge badge--accent"})`
     margin-left: auto;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: rgba(167, 139, 250, 0.12);
-    color: var(--accent-primary);
-    font-family: var(--font-mono);
-    font-size: 9px;
 `;
 
-const Safety = styled.span<{ $tone: "weak" | "fair" | "good" | "strong" | "safest" }>`
-    padding: 2px 7px;
-    border-radius: 999px;
+type SafetyTone = "weak" | "fair" | "good" | "strong" | "safest";
+
+const Safety = styled.span.attrs({className: "badge"})<{ $tone: SafetyTone }>`
     background: ${({$tone}) => safetyBackground($tone)};
     color: ${({$tone}) => safetyColor($tone)};
-    font-family: var(--font-mono);
-    font-size: 9px;
 `;
 
-function safetyColor(tone: string) {
+function safetyColor(tone: SafetyTone) {
     switch (tone) {
         case "weak":
-            return "#f87171";
+            return "var(--danger-soft)";
         case "fair":
             return "#fb923c";
         case "good":
-            return "#fbbf24";
+            return "var(--warning)";
         case "strong":
-            return "#4ade80";
+            return "var(--success)";
         default:
-            return "#60a5fa";
+            return "var(--info)";
     }
 }
 
-function safetyBackground(tone: string) {
+function safetyBackground(tone: SafetyTone) {
     switch (tone) {
         case "weak":
-            return "rgba(248, 113, 113, 0.14)";
+            return "var(--danger-tint-strong)";
         case "fair":
             return "rgba(251, 146, 60, 0.14)";
         case "good":
-            return "rgba(251, 191, 36, 0.14)";
+            return "var(--warning-tint-strong)";
         case "strong":
-            return "rgba(74, 222, 128, 0.14)";
+            return "var(--success-tint)";
         default:
-            return "rgba(96, 165, 250, 0.14)";
+            return "var(--info-tint)";
     }
 }
 

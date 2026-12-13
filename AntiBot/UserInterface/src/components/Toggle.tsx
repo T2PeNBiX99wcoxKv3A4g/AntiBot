@@ -20,7 +20,8 @@ export function Toggle({checked, onChange, title, hint, disabled = false, requir
                     type="checkbox"
                 />
                 <span>{title}</span>
-                {requires && <Requirement>{requires}</Requirement>}
+                {/* Marks an action that only works when VRChat's OSC is enabled. */}
+                {requires && <span className="badge badge--info">{requires}</span>}
             </ToggleLabel>
             <ToggleHint>{hint}</ToggleHint>
         </ToggleItem>
@@ -45,18 +46,6 @@ const ToggleLabel = styled.span`
     }
 `;
 
-const ToggleHint = styled.span`
+const ToggleHint = styled.span.attrs({className: "caption"})`
     padding-left: 24px;
-    font-size: 10.5px;
-    color: var(--text-muted);
-`;
-
-/** Marks an action that only works when VRChat's OSC is enabled. */
-const Requirement = styled.span`
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: rgba(96, 165, 250, 0.14);
-    color: #93c5fd;
-    font-family: var(--font-mono);
-    font-size: 9px;
 `;
