@@ -12,6 +12,7 @@ on:
       - ".gitignore"
       - "LICENSE*"
       - "Site/**"
+      - "scripts/**"
       # Workflow and template changes are not a desktop release.
       - ".github/**"
       - ".github/workflows/dependabot-auto-merge.yml"
