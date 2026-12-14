@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.2.17](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.16..v1.2.17) - 2026-12-14
+
+### 🐛 Bug Fixes
+
+- *(ui)* Stop buttons painting the engine's own face - ([80a96dc](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/80a96dc52b460adee9fc183dd6f871fe06d1010e))
+
+
+## [1.2.16](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.15..v1.2.16) - 2026-12-14
+
+### 🐛 Bug Fixes
+
+- *(build)* Combine the WinRT reference path instead of concatenating it - ([f1cec9c](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/f1cec9c89e750bb924e1f2bb7047618ebe0b5cac))
+
+### ⚙️ Miscellaneous Tasks
+
+- *(scripts)* Add a run-debug script - ([447f275](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/447f275b3d173f848d1752faa165660d4f66aa81))
+- Keep scripts out of the release trigger - ([a619977](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/a61997720aa6933fdfbed1f71b7bfe6368ea525a))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([93e513b](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/93e513b2761e8241ab6aa620050a4e6a279fd90c))
+
+
 ## [1.2.15](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.14..v1.2.15) - 2026-12-13
 
 ### 🚜 Refactor
