@@ -222,11 +222,15 @@ html:lang(ja) {
   padding: 0;
 }
 
-// WebKitGTK paints its own themed background on buttons, which shows through the app's translucent
-// surfaces and washes the label out. Dropping the native appearance keeps the theme out of the way.
+// WebKitGTK and WebView2 paint their own themed background on buttons, which shows through the
+// app's translucent surfaces and washes the label out. Dropping the native appearance is not
+// enough: `buttonface` is still the fill, and it follows `color-scheme` instead of the app's
+// palette, so an unpainted button comes out white in the dark theme and black in the light one.
+// A type selector loses to every class, so a control that wants a face still paints it.
 button {
   appearance: none;
   -webkit-appearance: none;
+  background-color: transparent;
 }
 
 /* The web view's own reveal button does not work here; the account page draws its own. */
