@@ -13,6 +13,7 @@ on:
       - "Site/**"
       - "scripts/**"
       - ".github/workflows/pages.yml"
+      - ".github/**"
 
 permissions:
   packages: read
