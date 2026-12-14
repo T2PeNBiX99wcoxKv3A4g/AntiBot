@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.15](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.14..v1.2.15) - 2026-12-13
+
+### 🚜 Refactor
+
+- *(ui)* One stylesheet for every repeated style, and in-app tooltips - ([f2e7486](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/f2e7486eb40df00155732eb9bbba5f9dd99fda71))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([4140fbc](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/4140fbc37dd4333eba5dfc22e5438395de6eb9b9))
+
+
 ## [1.2.14](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.13..v1.2.14) - 2026-12-12
 
 ### 🐛 Bug Fixes
