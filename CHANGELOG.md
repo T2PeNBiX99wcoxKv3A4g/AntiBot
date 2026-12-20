@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.2.18](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.17..v1.2.18) - 2026-12-20
+
+### 🐛 Bug Fixes
+
+- *(report)* Resolve client-mod report type from VRChat config - ([3b47dc4](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/3b47dc4d78f3e05f50ddd06653685093cce3a565))
+- *(site)* Seed the version badge from the release version file - ([b581606](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/b5816067eea0ea704c8f0aaabf4d7cd18f2f515e))
+- *(vrchat)* Back off rate-limited notifications and keep profile bio - ([b220a9e](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/b220a9e9083ef16748f22da2afeb7f49b05c2ce2))
+
+### ⚙️ Miscellaneous Tasks
+
+- *(dependabot)* Align the auto-merge caller with the shared definition - ([38bebfc](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/38bebfca0eebfcf87b79ab32670326651c38166a))
+- *(dependabot)* Trigger auto-merge on pull_request instead of pull_request_target - ([317415e](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/317415ec90f3860dca56d8ea92178c8f260bfea2))
+- Update packages and adopt shared Photino framework - ([9ea4670](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/9ea46703f3ce8549b97278bd4fdf20db8b1c2004))
+- Keep workflow-only pushes out of the release trigger - ([1261dab](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/1261daba789b9d4c988a96402b61c792e846455d))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([3208c46](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/3208c46fe1d6ffd8b670b050c3036be8d7307662))
+
+
 ## [1.2.17](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.16..v1.2.17) - 2026-12-14
 
 ### 🐛 Bug Fixes
