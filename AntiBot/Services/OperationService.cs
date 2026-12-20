@@ -227,7 +227,7 @@ internal partial class OperationService
             _pushed = signature;
         }
 
-        WindowManager.Instance.NotifyMainWindowSoon("operations.changed");
+        WindowManager.Instance.NotifyMainWindow("operations.changed");
     }
 
     /// <summary>The translation key for an operation kind; the history page uses the same labels.</summary>

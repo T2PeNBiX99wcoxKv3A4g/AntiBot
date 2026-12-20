@@ -3,6 +3,8 @@ using AntiBot.Messaging;
 using AntiBot.Services;
 using Photino.NET;
 using PhotinoNetUtils;
+using PhotinoNetUtils.Hosting;
+using PhotinoNetUtils.Interop;
 using PhotinoNetUtils.Localization;
 using PhotinoNetUtils.Messaging;
 using PhotinoNetUtils.Platform;
@@ -14,6 +16,8 @@ namespace AntiBot;
 
 internal static class Program
 {
+    private static ITrayIcon? _tray;
+
     [STAThread]
     private static void Main(string[] args)
     {
@@ -56,11 +60,12 @@ internal static class Program
                 return;
             }
 
+            // One origin for the page, its assets, its calls and its data: the shared static server
+            // owns the data routes, and the scheme forwards /data to it.
+            using var dataServer = StartDataServer();
 #if DEBUG
             // A debug build loads its interface from the Vite dev server, which is where hot reload
-            // lives. The page resolves its data routes against Vite, which forwards /data to the small
-            // loopback host started here, so the page and its data are one origin in both builds.
-            using var server = AppServer.Start();
+            // lives. The build token keeps a web view from showing a cached document after a rebuild.
             var appUrl = $"{Constants.DevServerUrl}/index.html?v={AppIdentity.BuildToken}";
 #else
             // The page is loaded from the app's own scheme: .NET answers every asset, every call and
@@ -79,9 +84,10 @@ internal static class Program
 
             // Touching each singleton constructs it; the generator registers it and subscribes its
             // native message handlers when the instance is created.
-            using var appInfo = new AppInfoService(new(
+            using var appInfo = new AppInfoService(new AppInfoOptions(
                 typeof(Program).Assembly, Constants.LogDirectory, Constants.IsDebugMode,
-                () => WindowManager.Instance.DrawsWindowCorners));
+                () => WindowManager.Instance.DrawsWindowCorners,
+                () => WindowManager.Instance.CloseToTray));
 
             // A property access is not a statement on its own, so `_ =` is how this line says
             // "construct it now" when nothing else on the next lines uses the instance.
@@ -91,17 +97,18 @@ internal static class Program
             // carry "account" so a lapsed session can be fixed straight away.
             PhotinoNotifications.Activated += page =>
                 WindowManager.Instance.ShowMainWindow(string.IsNullOrEmpty(page) ? null : page);
-            using var updates = new UpdateService(new(
-                "T2PeNBiX99wcoxKv3A4g",
-                "AntiBot",
-                Constants.Name,
-                AppIdentity.Version,
-                "AntiBot-{version}-win-x64.msi",
+            using var updates = new UpdateService(new UpdateOptions(
+                Owner: "T2PeNBiX99wcoxKv3A4g",
+                Repository: "AntiBot",
+                AppName: Constants.Name,
+                CurrentVersion: AppIdentity.Version,
+                AssetPattern: "AntiBot-{version}-win-x64.msi",
                 LogDirectory: Constants.LogDirectory,
                 Shutdown: () => WindowManager.Instance.Exit(),
                 Notify: (type, data) => WindowManager.Instance.NotifyMainWindow(type, data)));
-            using var startup = new StartupService(new(
-                typeof(Program).Assembly, Constants.Name, "antibot"));
+            using var startup = new StartupService(new StartupRegistration(
+                typeof(Program).Assembly, Constants.Name, "antibot",
+                "VRChat anti-bot tooling with a live VRChat log viewer."));
             _ = VrchatLogService.Instance;
 
             // Reads the log for the OSC port and the shield level, so Safe Mode can be requested.
@@ -126,29 +133,21 @@ internal static class Program
             _ = DataPlaneService.Instance;
 
             manager.IconPath = AppIcon.EnsureExtracted(typeof(Program).Assembly, Constants.Name);
+            manager.DataServer = dataServer;
 
-#if !DEBUG
-            // One origin for the page, its assets, its calls and its data.
-            manager.Scheme = AppSchemeServer.Create(Constants.DataDirectory, typeof(Program).Assembly);
-#endif
-
-            // Without a tray the window is the only way back in, so it always shows there.
-            var hasTray = OperatingSystem.IsWindows() ||
-                          OperatingSystem.IsLinux() && LinuxDiagnostics.AppIndicatorLibrary is not null;
+            // The tray is the way back into a window that starts hidden, so a desktop without a tray
+            // host gets the window instead: hiding it there would leave no way back into it.
+            var hasTray = TrayIconFactory.IsSupported;
             manager.ShowMainWindowOnStartup = !SettingsService.Instance.Current.StartHidden || !hasTray;
 
             manager.MainWindowCreated +=
                 [SuppressMessage("ReSharper", "AccessToDisposedClosure")]
                 () =>
                 {
-                    singleInstance.StartServer(_ => manager.ShowMainWindow());
-
-                    // The tray icon is a toolkit object, so it is only built once the window owns the
-                    // toolkit. Asked for any earlier, the request is merely queued and the answer can
-                    // only say that nothing exists yet — which is the answer that closes the window for
-                    // real instead of hiding it.
                     manager.CloseToTray = StartTray(manager.IconPath);
                     Log.Information("Tray icon: {State}", manager.CloseToTray ? "shown" : "not available");
+
+                    singleInstance.StartServer(_ => manager.ShowMainWindow());
 
                     // Starting hidden is only safe with a tray to come back from; when the platform has
                     // none, the window is what the user gets instead of nothing at all.
@@ -179,8 +178,39 @@ internal static class Program
         }
         finally
         {
+            _tray?.Dispose();
+            _tray = null;
             Logging.Shutdown();
         }
+    }
+
+    /// <summary>Starts the shared static server that answers the data routes.</summary>
+    private static StaticServer StartDataServer()
+    {
+#if DEBUG
+        var server = StaticServer.Start(
+            Constants.DataDirectory,
+            typeof(Program).Assembly,
+            "Resources/wwwroot",
+            DataRoutes.Map,
+            [],
+            scheme: WindowManager.AppScheme,
+            useUnixSocket: false,
+            // Vite's proxy points here, so the dev build fixes the port.
+            port: 3201,
+            relativeDataUrl: true);
+#else
+        var server = StaticServer.Start(
+            Constants.DataDirectory,
+            typeof(Program).Assembly,
+            "Resources/wwwroot",
+            DataRoutes.Map,
+            scheme: WindowManager.AppScheme,
+            useUnixSocket: true);
+#endif
+        DataPlane.BaseUrl = server.DataUrl;
+        Log.Information("Data routes at {Url}", server.DataUrl);
+        return server;
     }
 
     /// <summary>
@@ -198,36 +228,22 @@ internal static class Program
     {
         var manager = WindowManager.Instance;
 
-        return PhotinoTray.Show(
+        var tray = TrayIconFactory.CreateStandard(
+            Constants.Name,
             Constants.WindowTitle,
             iconPath,
-            [
-                new()
-                {
-                    Id = "open",
-                    Label = Localization.Get("tray.open"),
-                    Clicked = () => manager.ShowMainWindow()
-                },
-                new()
-                {
-                    Id = "reload",
-                    Label = Localization.Get("tray.reload"),
-                    Clicked = manager.ReloadWebView
-                },
-                new()
-                {
-                    Id = "settings",
-                    Label = Localization.Get("tray.settings"),
-                    Clicked = () => manager.ShowMainWindow("settings")
-                },
-                new()
-                {
-                    Id = "exit",
-                    Label = Localization.Get("tray.exit"),
-                    Clicked = manager.Exit,
-                    SeparatorBefore = true
-                }
-            ],
-            () => manager.ShowMainWindow());
+            Localization.Get("tray.open"),
+            Localization.Get("tray.settings"),
+            Localization.Get("tray.exit"),
+            () => manager.ShowMainWindow(),
+            () => manager.ShowMainWindow("settings"),
+            manager.Exit,
+            manager.ReloadWebView,
+            Localization.Get("tray.reload"));
+
+        _tray = tray;
+        var visible = tray.Start();
+        Log.Information("Tray icon created: {Visible}", visible);
+        return visible;
     }
 }

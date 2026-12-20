@@ -67,33 +67,22 @@
         <PackageReference Include="Microsoft.Data.Sqlite" Version="11.*" />
         <!-- Photino.NET.Rs is this fork's managed package; it carries the resource handler this app
              serves its page with. Pinned: the app ships what it was built and tested against. -->
-        <PackageReference Include="Photino.NET.Rs" Version="4.4.10" />
+        <PackageReference Include="Photino.NET.Rs" Version="4.4.13" />
         <!-- A dependency is only a minimum version, so the native runtime is named here too and kept at
              the build the managed package was released with. -->
-        <PackageReference Include="Photino.Native.Rs" Version="0.5.7" />
-        <!-- The 4.4.8 packages carry native 0.5.6, which restores the window icon. -->
-        <!-- PhotinoNETUtils brings its own dependencies, so they no longer have to be listed here. -->
-        <PackageReference Include="securifybv.ShellLink" Version="0.1.*" />
+        <PackageReference Include="Photino.Native.Rs" Version="0.6.2" />
         <PackageReference Include="QRCoder" Version="1.*" />
         <PackageReference Include="Serilog" Version="4.*" />
         <PackageReference Include="Serilog.Sinks.Console" Version="6.*" />
-        <PackageReference Include="Serilog.Sinks.File" Version="7.*" />
+        <PackageReference Include="Serilog.Sinks.File" Version="8.*" />
         <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.*" />
         <PackageReference Include="Tomlyn" Version="2.*" />
     </ItemGroup>
 
-    <!-- Only the development build runs a local host, and only the development build pays for the
-         ASP.NET Core shared framework. A release build answers the page from the app's own scheme, so
-         the framework is not referenced, published or loaded there at all. -->
-    <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <!-- StaticServer listens on a Unix socket (or a fixed dev port) for the data routes in both
+         builds, so Kestrel is part of the shipped app. -->
+    <ItemGroup>
         <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    </ItemGroup>
-
-    <!-- The file providers a release build needs on their own, because it no longer has the framework
-         that would otherwise bring them in. -->
-    <ItemGroup Condition="'$(Configuration)' != 'Debug'">
-        <PackageReference Include="Microsoft.Extensions.FileProviders.Composite" Version="11.*" />
-        <PackageReference Include="Microsoft.Extensions.FileProviders.Physical" Version="11.*" />
     </ItemGroup>
 
     <ItemGroup>
@@ -131,11 +120,20 @@
     </Target>
 
     <ItemGroup>
-        <PackageReference Include="Photino.NET.Utils" Version="0.54.8" GeneratePathProperty="true" />
+        <PackageReference Include="Photino.NET.Utils" Version="0.55.4" GeneratePathProperty="true" />
+        <!-- The generator in Photino.NET.Utils 0.55.x is built against Roslyn 5.13; the SDK's own
+             compiler is 5.12, which would skip the analyzer and its generated singleton members. -->
+        <PackageReference Include="Microsoft.Net.Compilers.Toolset" Version="5.13.0" PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup>
         <EmbeddedResource Include="Resources\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Checks leave short-lived buffers behind and the runtime is happy to hoard them while the
+             machine has free memory, so the collector is told to be eager about giving it back. -->
+        <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
     </ItemGroup>
 
     <!-- Photino.Native.Rs carries runtimes/<rid>/native/Photino.Native.dll and .so, so restore copies

@@ -127,7 +127,7 @@ internal partial class BotListService
         _ = Task.Run(() => Sweep(snapshot));
 
     /// <summary>Only a ping; the page fetches the rows from the data plane.</summary>
-    private static void Publish() => WindowManager.Instance.NotifyMainWindowSoon("bots.changed");
+    private static void Publish() => WindowManager.Instance.NotifyMainWindow("bots.changed");
 
     /// <summary>A leave line is the only chance to score a bot that never announced a join.</summary>
     private void OnObserved(string userId, string name) =>

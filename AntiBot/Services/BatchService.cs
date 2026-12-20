@@ -316,7 +316,7 @@ internal partial class BatchService
         }
 
         // Folds a newer update into one more push while the window is busy drawing.
-        WindowManager.Instance.NotifyMainWindowSoon("batch.progress", payload);
+        WindowManager.Instance.NotifyMainWindow("batch.progress", payload);
     }
 
     /// <summary>The running batch or the last one that finished, for the binary data route.</summary>

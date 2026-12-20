@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using AntiBot.Messaging;
 using Photino.NET;
 using PhotinoNetUtils.Hosting;
@@ -24,11 +25,11 @@ internal partial class WindowManager
     /// </summary>
     private static readonly TimeSpan SuspendDelay = TimeSpan.FromMinutes(1);
 
-    private readonly HashSet<string> _notifyAgain = [];
-    private readonly Lock _notifyGate = new();
+    /// <summary>How long the interface is given to paint its first frame before the window is hidden.</summary>
+    private static readonly TimeSpan FirstRenderDelay = TimeSpan.FromMilliseconds(750);
 
-    /// <summary>Types whose push is already on its way to the web view, plus the ones asked for since.</summary>
-    private readonly HashSet<string> _notifying = [];
+    /// <summary>How long a hidden start waits for the interface to report in before hiding anyway.</summary>
+    private static readonly TimeSpan StartupHideTimeout = TimeSpan.FromSeconds(10);
 
     private bool _allowClose;
     private bool _hideWhenRendered;
@@ -48,6 +49,13 @@ internal partial class WindowManager
     private WebViewRecovery? _webViewRecovery;
 
     /// <summary>
+    ///     One scheme server per window, so a bridge call is answered for the window that sent it.
+    /// </summary>
+    private readonly ConditionalWeakTable<PhotinoWindow, SchemeServer> _schemes = new();
+
+    private WindowManager() => WebViewEvents.Ready += OnReady;
+
+    /// <summary>
     ///     Whether the interface has to paint the window's rounded corners, because the platform leaves
     ///     an undecorated window without a frame (Linux).
     /// </summary>
@@ -63,10 +71,10 @@ internal partial class WindowManager
     public string WebViewData { get; private set; } = "";
 
     /// <summary>
-    ///     Serves the interface and the page's calls over <see cref="AppScheme" />. Set before the
-    ///     window is created; a debug build leaves it null and loads the interface from Vite.
+    ///     The local data plane the scheme forwards <c>/data</c> requests to. Set before any window
+    ///     is created.
     /// </summary>
-    public AppSchemeServer? Scheme { get; set; }
+    public StaticServer? DataServer { get; set; }
 
     /// <summary>Whether the window is shown at startup instead of hiding to the tray.</summary>
     public bool ShowMainWindowOnStartup { get; set; } = true;
@@ -107,8 +115,12 @@ internal partial class WindowManager
         string headers, ReadOnlyMemory<byte> body)
     {
         // A null answer means "reply later", so it must not be turned into a 404 here.
-        if (Scheme is { } scheme)
-            return scheme.Handle(sender, requestId, method, url, headers, body);
+        if (sender is PhotinoWindow window && DataServer is { } data)
+            return _schemes.GetValue(window,
+                    target => SchemeServer.Create(Constants.DataDirectory, typeof(Program).Assembly)
+                        .Attach(target)
+                        .ForwardData(data))
+                .Handle(sender, requestId, method, url, headers, body);
 
         return new()
         {
@@ -137,15 +149,16 @@ internal partial class WindowManager
             .SetUseOsDefaultSize(false)
             .SetSize(new(1280, 800))
             .SetMinSize(900, 560)
-            // Only here so nothing flashes; the window is hidden once the interface has rendered.
-            .SetMinimized(!ShowMainWindowOnStartup)
-            .SetContextMenuEnabled(false)
-            // A release is an app, not a browser: no developer tools and no browser shortcuts
-            // (F5, Ctrl+R, F12). A debug build keeps both.
-            .SetDevToolsEnabled(Constants.IsDebugMode)
-            .SetBrowserAcceleratorKeysEnabled(Constants.IsDebugMode)
+            // Windows creates a hidden start unshown below; the other platforms keep the native
+            // minimized startup until their first render.
+            .SetMinimized(!ShowMainWindowOnStartup && !OperatingSystem.IsWindows())
+            .ApplyAppPolicy(AppUrl)
             .RegisterWebMessageReceivedHandler((sender, message) =>
                 _ = NativeBridge.HandleMessageAsync(sender as PhotinoWindow, message))
+            // The maximize state is reported back when the window manager changes it, not only when
+            // this app asks, so the interface's button always matches the window.
+            .RegisterMaximizedHandler((_, _) => NotifyWindowState(true))
+            .RegisterRestoredHandler((_, _) => NotifyWindowState(false))
             // Everything the page asks for arrives through the app's own scheme.
             .RegisterResourceHandler(AppScheme, HandleResource)
             .RegisterWindowClosingHandler((_, _) =>
@@ -197,13 +210,18 @@ internal partial class WindowManager
 #pragma warning restore CS0618
             }
 
-            // Hiding a window while its web view is still starting leaves it blank, so it stays
-            // minimised until the interface reports in (or the timeout below hides it anyway).
+            // Starting hidden creates the native window without showing it, so nothing flashes on
+            // startup. The window stays unshown until the interface has rendered, then the tray hide
+            // path runs like any other close to tray.
             if (!ShowMainWindowOnStartup)
             {
                 _hideWhenRendered = true;
-                Log.Information("Starting hidden; the window stays minimised until its interface has rendered");
-                _ = Task.Delay(TimeSpan.FromMinutes(5)).ContinueWith(_ => HideWhenRendered());
+                Log.Information("Starting hidden; the window stays unshown until its interface has rendered");
+
+                // The interface is expected to report in; this makes sure the window still ends up
+                // hidden when it cannot (a broken bundle, for instance) instead of sitting in the
+                // taskbar.
+                _ = Task.Delay(StartupHideTimeout).ContinueWith(_ => HideWhenRendered());
             }
 
             // Raised before the start-up show request is read, so a handler that finds no tray can
@@ -220,32 +238,18 @@ internal partial class WindowManager
         });
 
         _webViewRecovery = WebViewRecovery.Attach(window, AppUrl);
-        Scheme?.Attach(window);
+        // The shared event pump queues pushes and answers the window commands until the page reports
+        // ready; Attach has to run before the page starts loading.
+        WebViewEvents.Attach(window);
         window.Load(AppUrl);
         _mainWindow = window;
-
-        // The shared gate holds events raised before the page reports ready, then sends them. The first
-        // report is what the startup clock has been measuring towards; a later one is a resumed page.
-        WebViewEvents.Ready += () =>
-        {
-            if (_readyOnce)
-                Log.Information("Interface reported ready again after a resume");
-            else
-            {
-                _readyOnce = true;
-                Log.Information("Interface ready after {Elapsed} ms", Startup.ElapsedMilliseconds);
-            }
-
-            HideWhenRendered();
-        };
-        WebViewEvents.Attach(window);
 
         // A loaded interface is most of what a tray app keeps in memory. Once the window has been out of
         // sight long enough, the page is frozen (Windows) or dropped (Linux), and brought back before the
         // window reappears.
         _pageSuspension = new(window, SuspendDelay);
-        _pageSuspension.Suspended += HoldPushes;
-        _pageSuspension.Resumed += AskToReportIn;
+        _pageSuspension.Suspended += WebViewEvents.Hold;
+        _pageSuspension.Resumed += AskInterfaceToReportIn;
     }
 
     /// <summary>Starts the message loop; blocks until the window is closed for good.</summary>
@@ -254,13 +258,28 @@ internal partial class WindowManager
         // The window is the application: the tray icon and any helper window must not keep the
         // process resident once it is gone.
         PhotinoApplication.Current.ShutdownMode = PhotinoShutdownMode.OnMainWindowClose;
-        _mainWindow?.WaitForClose();
+
+        if (_mainWindow is { } window)
+        {
+            // On Windows a hidden start must create the window without showing it first: the normal
+            // startup show() displays the window before applying a minimized state, which showed the
+            // main window at launch before it hid to the tray. Linux needs the window realized so its
+            // transparency can be applied, so it keeps the native minimized startup there.
+            if (!ShowMainWindowOnStartup && OperatingSystem.IsWindows())
+                window.Initialize();
+
+            window.WaitForClose();
+        }
     }
 
     /// <summary>Shows the main window, restoring it first when it is hidden or minimised.</summary>
     public void ShowMainWindow(string? page = null)
     {
         Log.Information("Showing the main window");
+
+        // A link or tray action that asks for the window wins over a hidden start.
+        _hideWhenRendered = false;
+
         RunOnMainWindow(() =>
         {
             // A dropped page starts loading before the window appears, so it is there when it does.
@@ -281,13 +300,12 @@ internal partial class WindowManager
 
     /// <summary>
     ///     Shows the window that was due to start in the tray, on a desktop that has no tray to start
-    ///     in. The window is already created but not yet shown, so the created handler shows it: the
-    ///     native handle is only published once the message loop runs.
+    ///     in. The window is already created but not yet shown, so the created handler shows it.
     /// </summary>
     public void ShowWithNoTray()
     {
-        // The created handler runs once the message loop starts and reads this, so the window must not
-        // ask to start hidden a second time.
+        // The created handler runs once the window exists and reads this, so the window must not ask
+        // to start hidden a second time.
         ShowMainWindowOnStartup = true;
         _hideWhenRendered = false;
         _showOnCreate = true;
@@ -299,83 +317,52 @@ internal partial class WindowManager
     /// <summary>Pushes an event to the interface; the shared gate queues it until the page is ready.</summary>
     public void NotifyMainWindow(string type, object? data = null) => WebViewEvents.Notify(type, data);
 
-    /// <summary>
-    ///     Pushes an event from a background thread without making it wait for the web view: the
-    ///     caller keeps reading VRChat's log even when the interface is busy drawing. At most one push
-    ///     per type is in flight, and a request that arrives meanwhile is folded into one more push,
-    ///     so a slow page cannot build a backlog.
-    /// </summary>
-    public void NotifyMainWindowSoon(string type, object? data = null)
+    private void NotifyWindowState(bool maximized) =>
+        WebViewEvents.Notify("window.state", new WindowStatePayload(maximized));
+
+    private void OnReady()
     {
-        lock (_notifyGate)
-            if (!_notifying.Add(type))
-            {
-                _notifyAgain.Add(type);
-                return;
-            }
-
-        _ = Task.Run(() =>
+        if (_readyOnce)
+            Log.Information("Interface reported ready again after a resume");
+        else
         {
-            try
-            {
-                WebViewEvents.Notify(type, data);
-            }
-            finally
-            {
-                bool again;
+            _readyOnce = true;
+            Log.Information("Interface ready after {Elapsed} ms", Startup.ElapsedMilliseconds);
+        }
 
-                lock (_notifyGate)
-                {
-                    _notifying.Remove(type);
-                    again = _notifyAgain.Remove(type);
-                }
-
-                if (again)
-                    NotifyMainWindowSoon(type);
-            }
-        });
+        HideWhenRendered();
     }
 
+    /// <summary>
+    ///     Hides the main window the way the close button does, but only once the interface has really
+    ///     rendered. Hiding it any earlier, while the web view is still starting up, leaves that view
+    ///     blank for good, so a hidden start keeps the window unshown until then.
+    /// </summary>
     private void HideWhenRendered()
     {
-        if (!_hideWhenRendered || _mainWindow is not { } window)
+        if (!_hideWhenRendered)
             return;
 
         _hideWhenRendered = false;
-        RunOnMainWindow(() => Hide(window));
-        _pageSuspension?.Hidden();
-    }
+        Log.Information("The interface has rendered; hiding the main window to the tray");
 
-    /// <summary>
-    ///     The page is frozen or gone, so the shared gate is closed again: a push sent now would land on
-    ///     a page that is not there. Re-attaching keeps the window and clears the ready flag.
-    /// </summary>
-    private void HoldPushes()
-    {
-        WebViewEvents.Detach();
-
-        if (_mainWindow is { } window)
-            WebViewEvents.Attach(window);
+        _ = Task.Delay(FirstRenderDelay).ContinueWith(_ => HideMainWindow());
     }
 
     /// <summary>
     ///     Asks a resumed page to report in, which is what opens the gate again: a frozen page (Windows)
     ///     answers at once, a dropped one (Linux) once it has loaded.
     /// </summary>
-    private void AskToReportIn()
-    {
-        var message = Try.Run(() => NativeBridge.SerializeEvent("app.resume")).GetOrNull();
-
-        if (message is not null)
-            RunOnMainWindow(() => _mainWindow?.SendWebMessage(message));
-    }
+    private void AskInterfaceToReportIn() =>
+        Try.Run(() => _mainWindow?.SendWebMessage(NativeBridge.SerializeEvent("app.resume")))
+            .OnFailure(ex => Log.Warning(ex, "Failed to push app.resume to the interface"));
 
     public void Exit()
     {
-        WebViewEvents.Detach();
         _allowClose = true;
         _pageSuspension?.Dispose();
         _webViewRecovery?.Dispose();
+        WebViewEvents.Detach();
         RunOnMainWindow(() => _mainWindow?.Close());
     }
 

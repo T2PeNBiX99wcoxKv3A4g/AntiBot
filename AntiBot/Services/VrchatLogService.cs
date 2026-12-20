@@ -102,7 +102,7 @@ internal partial class VrchatLogService
                 Log.Debug("Read {Count} new VRChat log line(s)", batch.Lines.Count);
 
                 // A ping, not the lines: the viewer fetches what it is missing from the local server.
-                WindowManager.Instance.NotifyMainWindowSoon("log.changed");
+                WindowManager.Instance.NotifyMainWindow("log.changed");
             }
 
             try

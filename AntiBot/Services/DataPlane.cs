@@ -1,7 +1,5 @@
 using System.Globalization;
-using System.Text;
 using AntiBot.Models;
-using Photino.NET;
 using PhotinoNetUtils.Hosting;
 using PhotinoNetUtils.Messaging;
 
@@ -13,15 +11,9 @@ namespace AntiBot.Services;
 ///     bridge still carries the commands, because they are requests and answers, not data.
 /// </summary>
 /// <remarks>
-///     <para>
-///         The routes answer in process, under <c>/data/</c> on the scheme the page was loaded from,
-///         so there is no second server, no port and no token to keep in step with it. A page served
-///         by the Vite dev server reaches the same routes through the dev host in a debug build.
-///     </para>
-///     <para>
-///         Blocks are built on a worker thread and answered on the request the browser left open, so
-///         building a large list never holds the thread that asked for it.
-///     </para>
+///     The routes are served by the shared <see cref="StaticServer" />: a release build reaches it
+///     through <see cref="SchemeServer.ForwardData" /> on the app's own scheme, and a Debug build
+///     through the Vite proxy on the fixed development port.
 /// </remarks>
 internal static class DataPlane
 {
@@ -45,79 +37,24 @@ internal static class DataPlane
     private const int ProfileLoadedFlag = 16;
     private const int AvatarLoadedFlag = 32;
 
-    /// <summary>The prefix the interface fetches every list from.</summary>
-    public static string BaseUrl =>
-#if DEBUG
-        // The dev server proxies /data to the host a debug build starts; there is no scheme there.
-        AppServer.DataUrl;
-#else
-        $"{WindowManager.AppScheme}://app/data";
-#endif
+    private static string _baseUrl = $"{WindowManager.AppScheme}://app/data";
 
     /// <summary>
-    ///     Answers one request under <c>/data/</c>. <paramref name="route" /> is the path with that
-    ///     prefix removed, and a null answer means the route does not exist.
+    ///     The prefix the interface asks under. It is the app's own scheme in a release build; a debug
+    ///     build points it at the dev server's proxy, which forwards to the host.
     /// </summary>
-    public static async Task<PhotinoResourceResponse?> AnswerAsync(string method, string route, string query,
-        ReadOnlyMemory<byte> body)
+    public static string BaseUrl
     {
-        var path = route.Trim('/');
-        var slash = path.IndexOf('/');
-        var name = slash < 0 ? path : path[..slash];
-        var rest = slash < 0 ? "" : path[(slash + 1)..];
-
-        switch (name)
+        get => _baseUrl;
+        set
         {
-            case "instance": return Block(Instance());
-            case "operations": return Block(Operations());
-            case "requests": return Block(Requests());
-            case "bots": return Block(Bots());
-            case "batch-state": return Block(BatchState());
-            case "log": return Block(Log(query));
-            case "avatar": return Avatar(Uri.UnescapeDataString(rest));
-
-            case "batch-preview":
-                if (!string.Equals(method, "POST", StringComparison.OrdinalIgnoreCase))
-                    return AppSchemeServer.Error(405, "Method Not Allowed");
-
-                return Block(await PreviewAsync(body));
+            if (value.Length > 0)
+                _baseUrl = value;
         }
-
-        return AppSchemeServer.Error(404, "Not Found");
-    }
-
-    /// <summary>
-    ///     One block, with the row count the page uses for paging. The bytes are handed to the browser
-    ///     as a response body, so nothing is base64-encoded and nothing is parsed twice.
-    /// </summary>
-    private static PhotinoResourceResponse Block(DataBlock block) => Block(block.Build(), block.Count);
-
-    private static PhotinoResourceResponse Block(byte[] bytes, int total) =>
-        new()
-        {
-            Headers =
-                $"Content-Type: {DataBlock.ContentType}\r\nCache-Control: no-cache\r\n" +
-                $"{DataBlock.TotalHeader}: {total.ToString(CultureInfo.InvariantCulture)}",
-            Body = new MemoryStream(bytes)
-        };
-
-    /// <summary>The cached account picture, streamed from disk by the native layer.</summary>
-    private static PhotinoResourceResponse? Avatar(string dir)
-    {
-        var file = AccountStore.AvatarFile(dir);
-
-        if (file is not { Length: > 0 } || !File.Exists(file))
-            return AppSchemeServer.Error(404, "Not Found");
-
-        return new()
-        {
-            Headers = $"Content-Type: {MimeOf(file)}\r\nCache-Control: no-cache",
-            FilePath = file
-        };
     }
 
     /// <summary>Who is in the instance, and which instance that is.</summary>
-    private static DataBlock Instance()
+    internal static DataBlock Instance()
     {
         var snapshot = InstanceService.Instance.DataSnapshot;
 
@@ -149,7 +86,7 @@ internal static class DataPlane
     }
 
     /// <summary>A friend request, with its sender described exactly like an instance player.</summary>
-    private static DataBlock Requests()
+    internal static DataBlock Requests()
     {
         var requests = FriendRequestService.Instance.DataRequests;
 
@@ -188,7 +125,7 @@ internal static class DataPlane
     }
 
     /// <summary>Every account the scoring has called a bot, newest sighting first.</summary>
-    private static DataBlock Bots()
+    internal static DataBlock Bots()
     {
         var bots = BotListService.Instance.DataEntries;
 
@@ -255,7 +192,7 @@ internal static class DataPlane
     private static double[] Numbers(InstanceUser user) => [user.Threat, Flags(user)];
 
     /// <summary>Every automatic action, newest first.</summary>
-    private static DataBlock Operations()
+    internal static DataBlock Operations()
     {
         var entries = OperationService.Instance.DataEntries;
 
@@ -280,10 +217,17 @@ internal static class DataPlane
     }
 
     /// <summary>The log lines the viewer is missing, plus whether VRChat is running.</summary>
-    private static DataBlock Log(string query)
+    internal static DataBlock Log(string? afterValue, string? limitValue)
     {
-        var after = ReadNumber(query, "after", 0);
-        var limit = (int)Math.Clamp(ReadNumber(query, "limit", DefaultLogLines), 1, MaxLogLines);
+        var after = long.TryParse(afterValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var from)
+            ? from
+            : 0;
+        var limit = (int)Math.Clamp(
+            long.TryParse(limitValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var count)
+                ? count
+                : DefaultLogLines,
+            1,
+            MaxLogLines);
         var page = VrchatLogService.Instance.DataPage(after, limit);
 
         var block = new DataBlock(LogKind)
@@ -302,9 +246,8 @@ internal static class DataPlane
     }
 
     /// <summary>The users the pasted links point at, for the batch page's preview.</summary>
-    private static async Task<DataBlock> PreviewAsync(ReadOnlyMemory<byte> body)
+    internal static async Task<DataBlock> PreviewAsync(string text)
     {
-        var text = body.IsEmpty ? "" : Encoding.UTF8.GetString(body.Span);
         var preview = await BatchService.Instance.ParseDataAsync(text, CancellationToken.None);
 
         var block = new DataBlock(BatchPreviewKind)
@@ -320,7 +263,7 @@ internal static class DataPlane
     }
 
     /// <summary>The running batch, or the last one that finished.</summary>
-    private static DataBlock BatchState()
+    internal static DataBlock BatchState()
     {
         var state = BatchService.Instance.StateData();
 
@@ -355,39 +298,6 @@ internal static class DataPlane
         (user.Whitelisted ? WhitelistFlag : 0) |
         (user.ProfileLoaded ? ProfileLoadedFlag : 0) |
         (user.AvatarLoaded ? AvatarLoadedFlag : 0);
-
-    /// <summary>One integer from the query string, without allocating a whole collection for it.</summary>
-    private static long ReadNumber(string query, string name, long fallback)
-    {
-        var rest = query.AsSpan().TrimStart('?');
-
-        while (!rest.IsEmpty)
-        {
-            var length = rest.IndexOf('&');
-            var part = length < 0 ? rest : rest[..length];
-            rest = length < 0 ? [] : rest[(length + 1)..];
-
-            var equals = part.IndexOf('=');
-
-            if (equals <= 0 || !part[..equals].SequenceEqual(name))
-                continue;
-
-            return long.TryParse(Uri.UnescapeDataString(part[(equals + 1)..]), NumberStyles.Integer,
-                CultureInfo.InvariantCulture, out var value)
-                ? value
-                : fallback;
-        }
-
-        return fallback;
-    }
-
-    private static string MimeOf(string file) => Path.GetExtension(file).ToLowerInvariant() switch
-    {
-        ".jpg" or ".jpeg" => "image/jpeg",
-        ".webp" => "image/webp",
-        ".gif" => "image/gif",
-        _ => "image/png"
-    };
 }
 
 /// <summary>Answers <c>data.base</c>: where the window finds the routes above.</summary>
