@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.19](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.18..v1.2.19) - 2026-12-20
+
+### 📚 Documentation
+
+- Refresh screenshots with fictional demo data - ([c5e7cdf](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/c5e7cdf644dc61186bc624854afe02c4cd5fb934))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([cbbf536](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/cbbf536afaf4f6933d4563295a1c15e29251ca61))
+
+
 ## [1.2.18](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.17..v1.2.18) - 2026-12-20
 
 ### 🐛 Bug Fixes
