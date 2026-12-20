@@ -13,10 +13,13 @@ internal partial class FriendRequestService
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan NotificationDebounce = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan RateLimitBackoff = TimeSpan.FromSeconds(120);
 
     private readonly Lock _gate = new();
     private readonly CancellationTokenSource _stop = new();
+    private long _blockedUntil;
     private long _lastRefreshAt;
+    private int _refreshing;
     private string _pushed = "";
     private FriendRequestRow[] _rows;
 
@@ -71,6 +74,8 @@ internal partial class FriendRequestService
 
     private void OnAuthChanged()
     {
+        Interlocked.Exchange(ref _blockedUntil, 0);
+
         if (AuthService.Instance.IsLoggedIn)
             _ = RefreshAsync(_stop.Token);
         else
@@ -110,32 +115,55 @@ internal partial class FriendRequestService
         if (!AuthService.Instance.IsLoggedIn)
             return;
 
-        Interlocked.Exchange(ref _lastRefreshAt, Environment.TickCount64);
-
-        var notifications = await AuthService.Instance.GetFriendRequestsAsync(token);
-
-        // A failed poll is not an empty history, so keep what is already recorded.
-        if (notifications is null)
+        // One refresh at a time: the pipeline can ask while the periodic poll is still in flight.
+        if (Interlocked.Exchange(ref _refreshing, 1) == 1)
             return;
 
-        var rows = notifications
-            .Where(notification => notification is { Type: "friendRequest", SenderUserId.Length: > 0 })
-            .Select(notification => new FriendRequestRow(notification.Id ?? "", notification.SenderUserId!,
-                notification.SenderUsername ?? "", notification.CreatedAt ?? "", notification.Seen ?? false,
-                !notification.Hidden, false, 0, 0))
-            .ToArray();
+        try
+        {
+            // VRChat rate-limits the notifications endpoints; after a 429, wait before asking again.
+            if (Environment.TickCount64 < Interlocked.Read(ref _blockedUntil))
+                return;
 
-        await Database.Instance.SaveFriendRequestsAsync(rows, token);
+            Interlocked.Exchange(ref _lastRefreshAt, Environment.TickCount64);
 
-        foreach (var row in rows)
-            PlayerService.Instance.Request(row.UserId);
+            var (notifications, rateLimited) = await AuthService.Instance.GetFriendRequestsAsync(token);
+            if (rateLimited)
+            {
+                Interlocked.Exchange(ref _blockedUntil,
+                    Environment.TickCount64 + (long)RateLimitBackoff.TotalMilliseconds);
+                Log.Warning("VRChat rate limited friend request notifications; pausing for {Seconds}s",
+                    RateLimitBackoff.TotalSeconds);
+                return;
+            }
 
-        var history = Database.Instance.LoadFriendRequests();
+            // A failed poll is not an empty history, so keep what is already recorded.
+            if (notifications is null)
+                return;
 
-        lock (_gate)
-            _rows = [.. history];
+            var rows = notifications
+                .Where(notification => notification is { Type: "friendRequest", SenderUserId.Length: > 0 })
+                .Select(notification => new FriendRequestRow(notification.Id ?? "", notification.SenderUserId!,
+                    notification.SenderUsername ?? "", notification.CreatedAt ?? "", notification.Seen ?? false,
+                    !notification.Hidden, false, 0, 0))
+                .ToArray();
 
-        Publish();
+            await Database.Instance.SaveFriendRequestsAsync(rows, token);
+
+            foreach (var row in rows)
+                PlayerService.Instance.Request(row.UserId);
+
+            var history = Database.Instance.LoadFriendRequests();
+
+            lock (_gate)
+                _rows = [.. history];
+
+            Publish();
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _refreshing, 0);
+        }
     }
 
     private FriendRequest[] Build()

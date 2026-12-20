@@ -157,15 +157,19 @@ internal sealed class VrchatApi : IDisposable
     }
 
     /// <summary>
-    ///     The pending friend requests, as notifications. VRChat has two notification APIs and its own
+    ///     The friend requests, as notifications. VRChat has two notification APIs and its own
     ///     <c>type</c> filter is unreliable, so the lists are fetched whole and filtered here.
+    ///     <c>RateLimited</c> is set when VRChat answers 429, so the caller can back off.
     /// </summary>
-    public async Task<ApiNotification[]?> GetFriendRequestsAsync(CancellationToken token)
+    public async Task<(ApiNotification[]? Notifications, bool RateLimited)> GetFriendRequestsAsync(
+        CancellationToken token)
     {
         // The visible v1 list is the only one that says what is still pending.
-        var pending = await FetchAsync("auth/user/notifications?hidden=false", token);
+        var (pending, limited) = await FetchAsync("auth/user/notifications?hidden=false", token);
+        if (limited)
+            return (null, true);
         if (pending is null)
-            return null;
+            return (null, false);
 
         var requests = new Dictionary<string, ApiNotification>();
 
@@ -178,27 +182,35 @@ internal sealed class VrchatApi : IDisposable
                  {
                      "auth/user/notifications?hidden=true", "notifications"
                  })
-        foreach (var notification in await FetchAllAsync(path, token))
-            if (FriendRequestId(notification) is { } id)
-                requests.TryAdd(id, notification with
-                {
-                    Hidden = true
-                });
+        {
+            var (items, rateLimited) = await FetchAllAsync(path, token);
+            if (rateLimited)
+                return (null, true);
 
-        return [.. requests.Values];
+            foreach (var notification in items)
+                if (FriendRequestId(notification) is { } id)
+                    requests.TryAdd(id, notification with
+                    {
+                        Hidden = true
+                    });
+        }
+
+        return ([.. requests.Values], false);
     }
 
     private static string? FriendRequestId(ApiNotification notification) =>
         notification is { Type: "friendRequest", Id: { Length: > 0 } id } ? id : null;
 
-    private async Task<ApiNotification[]> FetchAllAsync(string path, CancellationToken token)
+    private async Task<(ApiNotification[] Items, bool RateLimited)> FetchAllAsync(string path, CancellationToken token)
     {
         var all = new List<ApiNotification>();
 
         for (var offset = 0; offset < 500; offset += 100)
         {
             var separator = path.Contains('?') ? '&' : '?';
-            var page = await FetchAsync($"{path}{separator}n=100&offset={offset}", token);
+            var (page, rateLimited) = await FetchAsync($"{path}{separator}n=100&offset={offset}", token);
+            if (rateLimited)
+                return ([.. all], true);
             if (page is null)
                 break;
 
@@ -208,25 +220,27 @@ internal sealed class VrchatApi : IDisposable
                 break;
         }
 
-        return [.. all];
+        return ([.. all], false);
     }
 
-    private async Task<ApiNotification[]?> FetchAsync(string path, CancellationToken token)
+    private async Task<(ApiNotification[]? Items, bool RateLimited)> FetchAsync(string path, CancellationToken token)
     {
         var attempt = await Try.Run(async () =>
         {
             using var response = await _http.GetAsync(path, token);
             ReportUnauthorized(response);
+            if (response.StatusCode == HttpStatusCode.TooManyRequests)
+                return (Items: (ApiNotification[]?)null, RateLimited: true);
             if (!response.IsSuccessStatusCode)
-                return null;
+                return (Items: (ApiNotification[]?)null, RateLimited: false);
 
-            return Deserialize(await response.Content.ReadAsStringAsync(token),
-                VrchatJsonContext.Default.ApiNotificationArray);
+            return (Items: Deserialize(await response.Content.ReadAsStringAsync(token),
+                VrchatJsonContext.Default.ApiNotificationArray), RateLimited: false);
         });
 
         return attempt
             .OnFailure(ex => Logger.Warning(ex, "Notifications request {Path} failed", path))
-            .GetOrNull();
+            .GetOrElse(_ => ((ApiNotification[]?)null, false));
     }
 
     /// <summary>The public profile of a user; <c>users/{id}</c> does not include the bio for non-friends.</summary>

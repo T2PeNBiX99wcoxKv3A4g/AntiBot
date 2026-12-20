@@ -252,8 +252,11 @@ internal partial class AuthService
     public Task<ApiPublicProfile?> GetPublicProfileAsync(string userId, CancellationToken token) =>
         IsReady ? _api.GetPublicProfileAsync(userId, token) : Task.FromResult<ApiPublicProfile?>(null);
 
-    public Task<ApiNotification[]?> GetFriendRequestsAsync(CancellationToken token) =>
-        IsReady ? _api.GetFriendRequestsAsync(token) : Task.FromResult<ApiNotification[]?>(null);
+    public Task<(ApiNotification[]? Notifications, bool RateLimited)> GetFriendRequestsAsync(
+        CancellationToken token) =>
+        IsReady
+            ? _api.GetFriendRequestsAsync(token)
+            : Task.FromResult<(ApiNotification[]?, bool)>((null, false));
 
     public Task<bool> ModerateUserAsync(string userId, string type, CancellationToken token) =>
         IsReady ? _api.ModerateUserAsync(userId, type, token) : Task.FromResult(false);

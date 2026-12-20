@@ -249,9 +249,12 @@ internal partial class PlayerService
             return null;
         }
 
+        // VRChat omits the bio from users/{id} for non-friends; keep the public-profile bio already
+        // cached instead of clearing it until the next bio refresh.
+        var bio = user.Bio is { Length: > 0 } ? user.Bio : Get(userId)?.Bio;
         var profile = new PlayerProfile(id, user.DisplayName ?? id, user.CurrentAvatarThumbnailImageUrl,
             FirstNonEmpty(user.IconUrl, user.ProfilePicOverride, user.ProfilePicOverrideThumbnail),
-            user.CurrentAvatarImageUrl, user.Status, user.StatusDescription, user.Pronouns, user.Bio,
+            user.CurrentAvatarImageUrl, user.Status, user.StatusDescription, user.Pronouns, bio,
             user.DateJoined, user.Tags ?? [], user.Platform, user.LastPlatform, user.LastActivity,
             user.IsFriend ?? false);
 
