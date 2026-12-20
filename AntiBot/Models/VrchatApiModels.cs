@@ -142,7 +142,8 @@ internal sealed record ApiModerationRequest(
 
 /// <summary>
 ///     Body for <c>POST moderationReports</c>. VRChat validates the category and reason against
-///     <c>GET config</c>, where <c>reportOptions.user.behavior</c> contains <c>hacking</c>.
+///     <c>GET config</c>; the client-modding report is the <c>hacking</c> reason, currently under the
+///     <c>behavior</c> category.
 /// </summary>
 internal sealed record ApiReportRequest(
     [property: JsonPropertyName("type")] string Type,
@@ -152,6 +153,10 @@ internal sealed record ApiReportRequest(
     [property: JsonPropertyName("contentId")]
     string ContentId,
     string? Description);
+
+/// <summary>The part of <c>GET config</c> the report request is validated against.</summary>
+internal sealed record ApiConfig(
+    Dictionary<string, Dictionary<string, string[]>>? ReportOptions);
 
 /// <summary>One avatar from an external avatar database, looked up by its image file id.</summary>
 internal sealed record AvatarLookup(string? Id, string? Name, string? AvatarName, string? ImageUrl)
@@ -187,6 +192,7 @@ internal sealed record CookieRecord(
 [JsonSerializable(typeof(ApiDeviceCode))]
 [JsonSerializable(typeof(ApiDeviceStatus))]
 [JsonSerializable(typeof(ApiDeviceStatusRequest))]
+[JsonSerializable(typeof(ApiConfig))]
 [JsonSerializable(typeof(ApiModerationRequest))]
 [JsonSerializable(typeof(ApiReportRequest))]
 [JsonSerializable(typeof(AvatarLookup))]

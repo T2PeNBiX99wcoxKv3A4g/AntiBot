@@ -45,8 +45,11 @@ internal enum ReportResult
 internal sealed class VrchatApi : IDisposable
 {
     private static readonly Uri BaseUri = new("https://api.vrchat.cloud/api/1/");
+    private static readonly TimeSpan ConfigLifetime = TimeSpan.FromHours(1);
     private static readonly ILogger Logger = Log.ForContext<VrchatApi>();
 
+    private ApiConfig? _config;
+    private DateTimeOffset _configAt;
     private CookieContainer _cookies = new();
     private HttpClient _http = null!;
 
@@ -290,13 +293,16 @@ internal sealed class VrchatApi : IDisposable
     }
 
     /// <summary>
-    ///     Reports a user for client modding, which is VRChat's <c>behavior</c> category with the
-    ///     <c>hacking</c> reason. It is a plain API call, so neither VRChat nor an instance has to be
-    ///     running. VRChat keeps one report per reported user, so a refusal is final and is not an error.
+    ///     Reports a user for client modding, which is VRChat's <c>hacking</c> reason. The category is
+    ///     read from <c>GET config</c> (currently <c>behavior</c>), so a config change cannot leave the
+    ///     request pointing at a category that no longer accepts the reason. It is a plain API call, so
+    ///     neither VRChat nor an instance has to be running. VRChat keeps one report per reported user,
+    ///     so a refusal is final and is not an error.
     /// </summary>
     public async Task<ReportResult> ReportUserAsync(string userId, CancellationToken token)
     {
-        using var content = Json(JsonSerializer.Serialize(new("user", "behavior", "hacking", userId, null),
+        var (category, reason) = await ClientModerationReportAsync(token);
+        using var content = Json(JsonSerializer.Serialize(new("user", category, reason, userId, null),
             VrchatJsonContext.Default.ApiReportRequest));
         using var response = await _http.PostAsync("moderationReports", content, token);
         ReportUnauthorized(response);
@@ -317,6 +323,52 @@ internal sealed class VrchatApi : IDisposable
 
         Logger.Warning("Reporting {UserId} failed with {Status}: {Body}", userId, response.StatusCode, body);
         return ReportResult.Failed;
+    }
+
+    /// <summary>
+    ///     The user category and reason that mean client modding. VRChat exposes its report types in
+    ///     <c>GET config</c>; the <c>hacking</c> reason is preferred under <c>behavior</c>, then anywhere
+    ///     in the user report options. Without a config answer the previous defaults are kept.
+    /// </summary>
+    private async Task<(string Category, string Reason)> ClientModerationReportAsync(CancellationToken token)
+    {
+        const string fallbackCategory = "behavior";
+        const string reason = "hacking";
+
+        if (_config is null || DateTimeOffset.UtcNow - _configAt > ConfigLifetime)
+        {
+            var attempt = await Try.Run(async () =>
+            {
+                using var response = await _http.GetAsync(new Uri(BaseUri, "config"), token);
+                if (!response.IsSuccessStatusCode)
+                    return null;
+
+                return Deserialize(await response.Content.ReadAsStringAsync(token),
+                    VrchatJsonContext.Default.ApiConfig);
+            });
+
+            if (attempt.TryGet(out var config) && config is not null)
+            {
+                _config = config;
+                _configAt = DateTimeOffset.UtcNow;
+            }
+            else if (attempt.Exception is { } exception)
+            {
+                Logger.Debug(exception, "Could not read the report options from VRChat config");
+            }
+        }
+
+        if (_config?.ReportOptions is { } options && options.TryGetValue("user", out var categories))
+        {
+            if (categories.TryGetValue(fallbackCategory, out var preferred) && preferred.Contains(reason))
+                return (fallbackCategory, reason);
+
+            foreach (var (category, reasons) in categories)
+                if (reasons.Contains(reason))
+                    return (category, reason);
+        }
+
+        return (fallbackCategory, reason);
     }
 
     /// <summary>
