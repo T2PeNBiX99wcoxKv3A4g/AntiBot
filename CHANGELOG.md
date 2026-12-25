@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.20](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.19..v1.2.20) - 2026-12-25
+
+### 🚜 Refactor
+
+- *(data)* Serve release routes in process without Kestrel - ([bfb79b9](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/bfb79b9409d96ff22d378c7383fedc0fd5f274b2))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([e2aa06d](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/e2aa06dcb0d3fa82ec79a7c151e6c7bb2a2f1c72))
+
+
 ## [1.2.19](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.18..v1.2.19) - 2026-12-20
 
 ### 📚 Documentation
