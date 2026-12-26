@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.21](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.20..v1.2.21) - 2026-12-26
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([2574e09](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/commit/2574e099d8024522ff9cf268cd3d2938918259bd))
+
+
 ## [1.2.20](https://github.com/T2PeNBiX99wcoxKv3A4g/AntiBot/compare/v1.2.19..v1.2.20) - 2026-12-25
 
 ### 🚜 Refactor
